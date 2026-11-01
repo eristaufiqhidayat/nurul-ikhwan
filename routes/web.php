@@ -1,18 +1,84 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\BarangController;
+use App\Http\Controllers\Admin\BarangHargaController;
+use App\Http\Controllers\Admin\BarangMasukController;
+use App\Http\Controllers\Admin\BarangMasukInvController;
+use App\Http\Controllers\Admin\SupplierController;
+use App\Http\Controllers\Admin\PembeliController;
+use App\Http\Controllers\Admin\PenjualanController;
+use App\Http\Controllers\Admin\DetailPenjualanController;
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\Admin\ShopController;
+use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\CartController;
+use App\Http\Controllers\Admin\TabunganQurbanController;
+use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\MenuController;
+use App\Http\Controllers\Admin\MenuRoleController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\PageInfoController;
 
 /*
 |--------------------------------------------------------------------------
 | Web Routes
 |--------------------------------------------------------------------------
 |
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
+| Rute bawaan Laravel (tetap dipertahankan). Rute untuk REST API ada di
+| routes/api.php dan TIDAK diubah oleh penambahan sistem admin ini.
 |
 */
 
 Route::get('/', function () {
     return view('welcome');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Admin Backoffice (session-based, guard "web" - terpisah dari JWT "api")
+|--------------------------------------------------------------------------
+*/
+
+// Login admin: nama route "admin-nuris" sesuai permintaan
+Route::get('/admin-nuris', [AdminAuthController::class, 'showLoginForm'])->name('admin-nuris');
+Route::post('/admin-nuris', [AdminAuthController::class, 'login'])->name('admin-nuris.login');
+Route::post('/admin-nuris/logout', [AdminAuthController::class, 'logout'])->name('admin-nuris.logout');
+
+Route::prefix('admin')->name('admin.')->middleware('admin.auth')->group(function () {
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Inventori
+    Route::resource('barang', BarangController::class);
+    Route::resource('barang-harga', BarangHargaController::class);
+    Route::resource('barang-masuk', BarangMasukController::class);
+    Route::resource('barang-masuk-inv', BarangMasukInvController::class);
+    Route::resource('supplier', SupplierController::class);
+    Route::resource('pembeli', PembeliController::class);
+    Route::resource('penjualan', PenjualanController::class);
+    Route::resource('detail-penjualan', DetailPenjualanController::class);
+
+    // Toko online
+    Route::resource('category', CategoryController::class);
+    Route::resource('product', ProductController::class);
+    Route::resource('shop', ShopController::class);
+    Route::resource('order', OrderController::class)->only(['index', 'show', 'update']);
+    Route::resource('cart', CartController::class)->only(['index', 'show', 'destroy']);
+
+    // Qurban
+    Route::resource('tabungan-qurban', TabunganQurbanController::class);
+    Route::post('tabungan-qurban/{tabunganQurban}/setoran', [TabunganQurbanController::class, 'addSetoran'])->name('tabungan-qurban.setoran');
+    Route::delete('tabungan-qurban/detail/{detail}', [TabunganQurbanController::class, 'destroyDetail'])->name('tabungan-qurban.detail.destroy');
+
+    // Pengaturan / RBAC
+    Route::resource('role', RoleController::class);
+    Route::resource('menu', MenuController::class);
+    Route::get('menu-role', [MenuRoleController::class, 'index'])->name('menu-role.index');
+    Route::get('menu-role/{role}/edit', [MenuRoleController::class, 'edit'])->name('menu-role.edit');
+    Route::put('menu-role/{role}', [MenuRoleController::class, 'update'])->name('menu-role.update');
+    Route::resource('user', UserController::class);
+    Route::resource('pageinfo', PageInfoController::class);
 });
