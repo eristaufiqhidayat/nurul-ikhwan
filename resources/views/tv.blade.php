@@ -313,6 +313,11 @@ function tick() {
 }
 tick();
 setInterval(tick, 1000);
+
+// Auto-refresh halaman secara berkala supaya perubahan dari admin (foto kegiatan baru,
+// update laporan keuangan, jadwal sholat) otomatis muncul di layar TV tanpa refresh manual.
+const AUTO_REFRESH_MS = 3 * 60 * 1000; // 3 menit
+setTimeout(() => window.location.reload(), AUTO_REFRESH_MS);
 </script>
 </body>
 </html>
