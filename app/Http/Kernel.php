@@ -64,6 +64,7 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'role' => \App\Http\Middleware\CheckRole::class,
         'admin.auth' => \App\Http\Middleware\AdminAuthenticate::class,
+        'admin.only' => \App\Http\Middleware\EnsureFullAdmin::class,
 
     ];
 }

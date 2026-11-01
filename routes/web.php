@@ -56,41 +56,45 @@ Route::post('/admin-nuris', [AdminAuthController::class, 'login'])->name('admin-
 Route::post('/admin-nuris/logout', [AdminAuthController::class, 'logout'])->name('admin-nuris.logout');
 
 Route::prefix('admin')->name('admin.')->middleware('admin.auth')->group(function () {
-    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Inventori
-    Route::resource('barang', BarangController::class);
-    Route::resource('barang-harga', BarangHargaController::class);
-    Route::resource('barang-masuk', BarangMasukController::class);
-    Route::resource('barang-masuk-inv', BarangMasukInvController::class);
-    Route::resource('supplier', SupplierController::class);
-    Route::resource('pembeli', PembeliController::class);
-    Route::resource('penjualan', PenjualanController::class);
-    Route::resource('detail-penjualan', DetailPenjualanController::class);
-
-    // Toko online
-    Route::resource('category', CategoryController::class);
-    Route::resource('product', ProductController::class);
-    Route::resource('shop', ShopController::class);
-    Route::resource('order', OrderController::class)->only(['index', 'show', 'update']);
-    Route::resource('cart', CartController::class)->only(['index', 'show', 'destroy']);
-
-    // Qurban
-    Route::resource('tabungan-qurban', TabunganQurbanController::class);
-    Route::post('tabungan-qurban/{tabunganQurban}/setoran', [TabunganQurbanController::class, 'addSetoran'])->name('tabungan-qurban.setoran');
-    Route::delete('tabungan-qurban/detail/{detail}', [TabunganQurbanController::class, 'destroyDetail'])->name('tabungan-qurban.detail.destroy');
-
-    // Pengaturan / RBAC
-    Route::resource('role', RoleController::class);
-    Route::resource('menu', MenuController::class);
-    Route::get('menu-role', [MenuRoleController::class, 'index'])->name('menu-role.index');
-    Route::get('menu-role/{role}/edit', [MenuRoleController::class, 'edit'])->name('menu-role.edit');
-    Route::put('menu-role/{role}', [MenuRoleController::class, 'update'])->name('menu-role.update');
-    Route::resource('user', UserController::class);
-    Route::resource('pageinfo', PageInfoController::class);
-
-    // Data untuk layar TV (/tv-nuris)
+    // Data untuk layar TV (/tv-nuris) - boleh diakses role "admin" ATAU "tv"
     Route::resource('jadwal-sholat', JadwalSholatController::class);
     Route::resource('keuangan-masjid', KeuanganMasjidController::class);
     Route::resource('galeri-kegiatan', GaleriKegiatanController::class);
+
+    // Semua modul di bawah ini HANYA untuk role "admin" (role "tv" ditolak 403)
+    Route::middleware('admin.only')->group(function () {
+        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+        // Inventori
+        Route::resource('barang', BarangController::class);
+        Route::resource('barang-harga', BarangHargaController::class);
+        Route::resource('barang-masuk', BarangMasukController::class);
+        Route::resource('barang-masuk-inv', BarangMasukInvController::class);
+        Route::resource('supplier', SupplierController::class);
+        Route::resource('pembeli', PembeliController::class);
+        Route::resource('penjualan', PenjualanController::class);
+        Route::resource('detail-penjualan', DetailPenjualanController::class);
+
+        // Toko online
+        Route::resource('category', CategoryController::class);
+        Route::resource('product', ProductController::class);
+        Route::resource('shop', ShopController::class);
+        Route::resource('order', OrderController::class)->only(['index', 'show', 'update']);
+        Route::resource('cart', CartController::class)->only(['index', 'show', 'destroy']);
+
+        // Qurban
+        Route::resource('tabungan-qurban', TabunganQurbanController::class);
+        Route::post('tabungan-qurban/{tabunganQurban}/setoran', [TabunganQurbanController::class, 'addSetoran'])->name('tabungan-qurban.setoran');
+        Route::delete('tabungan-qurban/detail/{detail}', [TabunganQurbanController::class, 'destroyDetail'])->name('tabungan-qurban.detail.destroy');
+
+        // Pengaturan / RBAC
+        Route::resource('role', RoleController::class);
+        Route::resource('menu', MenuController::class);
+        Route::get('menu-role', [MenuRoleController::class, 'index'])->name('menu-role.index');
+        Route::get('menu-role/{role}/edit', [MenuRoleController::class, 'edit'])->name('menu-role.edit');
+        Route::put('menu-role/{role}', [MenuRoleController::class, 'update'])->name('menu-role.update');
+        Route::resource('user', UserController::class);
+        Route::resource('pageinfo', PageInfoController::class);
+    });
 });

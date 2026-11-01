@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\AdminAuthenticate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -11,7 +12,7 @@ class AdminAuthController extends Controller
     public function showLoginForm()
     {
         if (Auth::guard('web')->check()) {
-            return redirect()->route('admin.dashboard');
+            return redirect()->to($this->homeUrlFor(Auth::guard('web')->user()));
         }
 
         return view('admin.auth.login');
@@ -33,7 +34,7 @@ class AdminAuthController extends Controller
         $user = Auth::guard('web')->user();
         $roleName = optional($user->role)->name;
 
-        if (!$roleName || strtolower($roleName) !== 'admin') {
+        if (!$roleName || !in_array(strtolower($roleName), AdminAuthenticate::ALLOWED_ROLES, true)) {
             Auth::guard('web')->logout();
             return back()
                 ->withErrors(['login' => 'Akun ini tidak memiliki akses admin.'])
@@ -42,7 +43,7 @@ class AdminAuthController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('admin.dashboard'));
+        return redirect()->intended($this->homeUrlFor($user));
     }
 
     public function logout(Request $request)
@@ -52,5 +53,18 @@ class AdminAuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('admin-nuris');
+    }
+
+    /**
+     * Role "tv" diarahkan ke modul Jadwal Sholat (dashboard & modul lain
+     * khusus role "admin"). Role "admin" diarahkan ke dashboard seperti biasa.
+     */
+    private function homeUrlFor($user): string
+    {
+        $roleName = strtolower(optional($user->role)->name ?? '');
+
+        return $roleName === 'tv'
+            ? route('admin.jadwal-sholat.index')
+            : route('admin.dashboard');
     }
 }

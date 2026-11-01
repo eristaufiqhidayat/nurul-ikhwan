@@ -24,27 +24,31 @@
     <nav class="sidebar d-flex flex-column">
         <div class="brand"><i class="bi bi-shield-lock"></i> Nuris Admin</div>
         <div class="flex-grow-1 overflow-auto">
-            <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+            @php($isFullAdmin = strtolower(optional(Auth::guard('web')->user()->role)->name) === 'admin')
 
-            <div class="group-title">Inventori</div>
-            <a href="{{ route('admin.barang.index') }}" class="{{ request()->routeIs('admin.barang.*') ? 'active' : '' }}"><i class="bi bi-box-seam"></i> Barang</a>
-            <a href="{{ route('admin.barang-harga.index') }}" class="{{ request()->routeIs('admin.barang-harga.*') ? 'active' : '' }}"><i class="bi bi-cash-coin"></i> Harga Barang</a>
-            <a href="{{ route('admin.barang-masuk.index') }}" class="{{ request()->routeIs('admin.barang-masuk.*') ? 'active' : '' }}"><i class="bi bi-box-arrow-in-down"></i> Barang Masuk</a>
-            <a href="{{ route('admin.barang-masuk-inv.index') }}" class="{{ request()->routeIs('admin.barang-masuk-inv.*') ? 'active' : '' }}"><i class="bi bi-receipt"></i> Invoice Masuk</a>
-            <a href="{{ route('admin.supplier.index') }}" class="{{ request()->routeIs('admin.supplier.*') ? 'active' : '' }}"><i class="bi bi-truck"></i> Supplier</a>
-            <a href="{{ route('admin.pembeli.index') }}" class="{{ request()->routeIs('admin.pembeli.*') ? 'active' : '' }}"><i class="bi bi-person-badge"></i> Pembeli</a>
-            <a href="{{ route('admin.penjualan.index') }}" class="{{ request()->routeIs('admin.penjualan.*') ? 'active' : '' }}"><i class="bi bi-cart-check"></i> Penjualan</a>
-            <a href="{{ route('admin.detail-penjualan.index') }}" class="{{ request()->routeIs('admin.detail-penjualan.*') ? 'active' : '' }}"><i class="bi bi-list-ul"></i> Detail Penjualan</a>
+            @if ($isFullAdmin)
+                <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"><i class="bi bi-speedometer2"></i> Dashboard</a>
 
-            <div class="group-title">Toko Online</div>
-            <a href="{{ route('admin.category.index') }}" class="{{ request()->routeIs('admin.category.*') ? 'active' : '' }}"><i class="bi bi-tags"></i> Kategori</a>
-            <a href="{{ route('admin.product.index') }}" class="{{ request()->routeIs('admin.product.*') ? 'active' : '' }}"><i class="bi bi-bag"></i> Produk</a>
-            <a href="{{ route('admin.shop.index') }}" class="{{ request()->routeIs('admin.shop.*') ? 'active' : '' }}"><i class="bi bi-shop"></i> Toko</a>
-            <a href="{{ route('admin.order.index') }}" class="{{ request()->routeIs('admin.order.*') ? 'active' : '' }}"><i class="bi bi-bag-check"></i> Order</a>
-            <a href="{{ route('admin.cart.index') }}" class="{{ request()->routeIs('admin.cart.*') ? 'active' : '' }}"><i class="bi bi-cart3"></i> Keranjang</a>
+                <div class="group-title">Inventori</div>
+                <a href="{{ route('admin.barang.index') }}" class="{{ request()->routeIs('admin.barang.*') ? 'active' : '' }}"><i class="bi bi-box-seam"></i> Barang</a>
+                <a href="{{ route('admin.barang-harga.index') }}" class="{{ request()->routeIs('admin.barang-harga.*') ? 'active' : '' }}"><i class="bi bi-cash-coin"></i> Harga Barang</a>
+                <a href="{{ route('admin.barang-masuk.index') }}" class="{{ request()->routeIs('admin.barang-masuk.*') ? 'active' : '' }}"><i class="bi bi-box-arrow-in-down"></i> Barang Masuk</a>
+                <a href="{{ route('admin.barang-masuk-inv.index') }}" class="{{ request()->routeIs('admin.barang-masuk-inv.*') ? 'active' : '' }}"><i class="bi bi-receipt"></i> Invoice Masuk</a>
+                <a href="{{ route('admin.supplier.index') }}" class="{{ request()->routeIs('admin.supplier.*') ? 'active' : '' }}"><i class="bi bi-truck"></i> Supplier</a>
+                <a href="{{ route('admin.pembeli.index') }}" class="{{ request()->routeIs('admin.pembeli.*') ? 'active' : '' }}"><i class="bi bi-person-badge"></i> Pembeli</a>
+                <a href="{{ route('admin.penjualan.index') }}" class="{{ request()->routeIs('admin.penjualan.*') ? 'active' : '' }}"><i class="bi bi-cart-check"></i> Penjualan</a>
+                <a href="{{ route('admin.detail-penjualan.index') }}" class="{{ request()->routeIs('admin.detail-penjualan.*') ? 'active' : '' }}"><i class="bi bi-list-ul"></i> Detail Penjualan</a>
 
-            <div class="group-title">Qurban</div>
-            <a href="{{ route('admin.tabungan-qurban.index') }}" class="{{ request()->routeIs('admin.tabungan-qurban.*') ? 'active' : '' }}"><i class="bi bi-piggy-bank"></i> Tabungan Qurban</a>
+                <div class="group-title">Toko Online</div>
+                <a href="{{ route('admin.category.index') }}" class="{{ request()->routeIs('admin.category.*') ? 'active' : '' }}"><i class="bi bi-tags"></i> Kategori</a>
+                <a href="{{ route('admin.product.index') }}" class="{{ request()->routeIs('admin.product.*') ? 'active' : '' }}"><i class="bi bi-bag"></i> Produk</a>
+                <a href="{{ route('admin.shop.index') }}" class="{{ request()->routeIs('admin.shop.*') ? 'active' : '' }}"><i class="bi bi-shop"></i> Toko</a>
+                <a href="{{ route('admin.order.index') }}" class="{{ request()->routeIs('admin.order.*') ? 'active' : '' }}"><i class="bi bi-bag-check"></i> Order</a>
+                <a href="{{ route('admin.cart.index') }}" class="{{ request()->routeIs('admin.cart.*') ? 'active' : '' }}"><i class="bi bi-cart3"></i> Keranjang</a>
+
+                <div class="group-title">Qurban</div>
+                <a href="{{ route('admin.tabungan-qurban.index') }}" class="{{ request()->routeIs('admin.tabungan-qurban.*') ? 'active' : '' }}"><i class="bi bi-piggy-bank"></i> Tabungan Qurban</a>
+            @endif
 
             <div class="group-title">Layar TV</div>
             <a href="{{ route('admin.jadwal-sholat.index') }}" class="{{ request()->routeIs('admin.jadwal-sholat.*') ? 'active' : '' }}"><i class="bi bi-clock-history"></i> Jadwal Sholat</a>
@@ -52,12 +56,14 @@
             <a href="{{ route('admin.galeri-kegiatan.index') }}" class="{{ request()->routeIs('admin.galeri-kegiatan.*') ? 'active' : '' }}"><i class="bi bi-images"></i> Galeri Kegiatan</a>
             <a href="{{ route('tv-nuris') }}" target="_blank"><i class="bi bi-display"></i> Lihat Layar TV</a>
 
-            <div class="group-title">Pengaturan</div>
-            <a href="{{ route('admin.user.index') }}" class="{{ request()->routeIs('admin.user.*') ? 'active' : '' }}"><i class="bi bi-people"></i> User</a>
-            <a href="{{ route('admin.role.index') }}" class="{{ request()->routeIs('admin.role.*') ? 'active' : '' }}"><i class="bi bi-person-gear"></i> Role</a>
-            <a href="{{ route('admin.menu.index') }}" class="{{ request()->routeIs('admin.menu.*') ? 'active' : '' }}"><i class="bi bi-list-nested"></i> Menu</a>
-            <a href="{{ route('admin.menu-role.index') }}" class="{{ request()->routeIs('admin.menu-role.*') ? 'active' : '' }}"><i class="bi bi-diagram-3"></i> Menu per Role</a>
-            <a href="{{ route('admin.pageinfo.index') }}" class="{{ request()->routeIs('admin.pageinfo.*') ? 'active' : '' }}"><i class="bi bi-info-circle"></i> Page Info</a>
+            @if ($isFullAdmin)
+                <div class="group-title">Pengaturan</div>
+                <a href="{{ route('admin.user.index') }}" class="{{ request()->routeIs('admin.user.*') ? 'active' : '' }}"><i class="bi bi-people"></i> User</a>
+                <a href="{{ route('admin.role.index') }}" class="{{ request()->routeIs('admin.role.*') ? 'active' : '' }}"><i class="bi bi-person-gear"></i> Role</a>
+                <a href="{{ route('admin.menu.index') }}" class="{{ request()->routeIs('admin.menu.*') ? 'active' : '' }}"><i class="bi bi-list-nested"></i> Menu</a>
+                <a href="{{ route('admin.menu-role.index') }}" class="{{ request()->routeIs('admin.menu-role.*') ? 'active' : '' }}"><i class="bi bi-diagram-3"></i> Menu per Role</a>
+                <a href="{{ route('admin.pageinfo.index') }}" class="{{ request()->routeIs('admin.pageinfo.*') ? 'active' : '' }}"><i class="bi bi-info-circle"></i> Page Info</a>
+            @endif
         </div>
     </nav>
 
