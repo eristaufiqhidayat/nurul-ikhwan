@@ -22,6 +22,9 @@ use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\MenuRoleController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\PageInfoController;
+use App\Http\Controllers\Admin\JadwalSholatController;
+use App\Http\Controllers\Admin\KeuanganMasjidController;
+use App\Http\Controllers\TvController;
 
 /*
 |--------------------------------------------------------------------------
@@ -37,10 +40,8 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-// Layar info TV masjid - halaman publik, tidak perlu login
-Route::get('/tv-nuris', function () {
-    return view('tv');
-})->name('tv-nuris');
+// Layar info TV masjid - halaman publik, tidak perlu login. Data diambil dari database.
+Route::get('/tv-nuris', [TvController::class, 'index'])->name('tv-nuris');
 
 /*
 |--------------------------------------------------------------------------
@@ -86,4 +87,8 @@ Route::prefix('admin')->name('admin.')->middleware('admin.auth')->group(function
     Route::put('menu-role/{role}', [MenuRoleController::class, 'update'])->name('menu-role.update');
     Route::resource('user', UserController::class);
     Route::resource('pageinfo', PageInfoController::class);
+
+    // Data untuk layar TV (/tv-nuris)
+    Route::resource('jadwal-sholat', JadwalSholatController::class);
+    Route::resource('keuangan-masjid', KeuanganMasjidController::class);
 });

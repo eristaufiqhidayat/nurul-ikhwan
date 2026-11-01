@@ -46,6 +46,11 @@
             <div class="group-title">Qurban</div>
             <a href="{{ route('admin.tabungan-qurban.index') }}" class="{{ request()->routeIs('admin.tabungan-qurban.*') ? 'active' : '' }}"><i class="bi bi-piggy-bank"></i> Tabungan Qurban</a>
 
+            <div class="group-title">Layar TV</div>
+            <a href="{{ route('admin.jadwal-sholat.index') }}" class="{{ request()->routeIs('admin.jadwal-sholat.*') ? 'active' : '' }}"><i class="bi bi-clock-history"></i> Jadwal Sholat</a>
+            <a href="{{ route('admin.keuangan-masjid.index') }}" class="{{ request()->routeIs('admin.keuangan-masjid.*') ? 'active' : '' }}"><i class="bi bi-wallet2"></i> Laporan Keuangan</a>
+            <a href="{{ route('tv-nuris') }}" target="_blank"><i class="bi bi-display"></i> Lihat Layar TV</a>
+
             <div class="group-title">Pengaturan</div>
             <a href="{{ route('admin.user.index') }}" class="{{ request()->routeIs('admin.user.*') ? 'active' : '' }}"><i class="bi bi-people"></i> User</a>
             <a href="{{ route('admin.role.index') }}" class="{{ request()->routeIs('admin.role.*') ? 'active' : '' }}"><i class="bi bi-person-gear"></i> Role</a>

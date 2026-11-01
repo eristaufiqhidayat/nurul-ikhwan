@@ -140,7 +140,7 @@
             <div class="finance">
                 <div>
                     <div class="title">Laporan Keuangan Masjid</div>
-                    <div class="period">Periode <span id="finance-period">-</span></div>
+                    <div class="period">Periode <span id="finance-period">{{ $finance['periode'] ?? '-' }}</span></div>
                 </div>
                 <div class="rows">
                     <div class="row">
@@ -172,16 +172,27 @@
 </div>
 
 <script>
-// ------- Data (bisa disesuaikan kalau mau ambil dari database lewat endpoint lain) -------
-const PRAYER_DEFS = [
-    { label: 'Imsak', h: 3, m: 58 },
-    { label: 'Subuh', h: 4, m: 8 },
-    { label: 'Terbit', h: 5, m: 23 },
-    { label: 'Dzuhur', h: 11, m: 40 },
-    { label: 'Ashar', h: 14, m: 55 },
-    { label: 'Maghrib', h: 17, m: 49 },
-    { label: 'Isya', h: 19, m: 1 },
-];
+// ------- Data jadwal sholat: dari database (controller TvController) kalau ada,
+// fallback ke nilai statis supaya halaman tetap tampil sebelum admin mengisi data. -------
+const DB_PRAYERS = @json($prayers ?? null);
+const HAS_DB_FINANCE = {{ $finance ? 'true' : 'false' }};
+
+function parseHM(str) {
+    const [h, m] = str.split(':').map(Number);
+    return { h, m };
+}
+
+const PRAYER_DEFS = DB_PRAYERS
+    ? DB_PRAYERS.map((p) => ({ label: p.label, ...parseHM(p.time) }))
+    : [
+        { label: 'Imsak', h: 3, m: 58 },
+        { label: 'Subuh', h: 4, m: 8 },
+        { label: 'Terbit', h: 5, m: 23 },
+        { label: 'Dzuhur', h: 11, m: 40 },
+        { label: 'Ashar', h: 14, m: 55 },
+        { label: 'Maghrib', h: 17, m: 49 },
+        { label: 'Isya', h: 19, m: 1 },
+    ];
 
 const SLIDES = [
     { caption: 'Kegiatan Pengajian Rutin', bg: 'linear-gradient(135deg, #1C5F45, #0A3627)' },
@@ -252,7 +263,9 @@ function tick() {
         `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
     const dateStr = `${DAYS[now.getDay()]}, ${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
     document.getElementById('clock-date').textContent = dateStr;
-    document.getElementById('finance-period').textContent = dateStr;
+    if (!HAS_DB_FINANCE) {
+        document.getElementById('finance-period').textContent = dateStr;
+    }
 
     const todayTimes = PRAYER_DEFS.map((p) => ({
         ...p,
