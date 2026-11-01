@@ -37,6 +37,11 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+// Layar info TV masjid - halaman publik, tidak perlu login
+Route::get('/tv-nuris', function () {
+    return view('tv');
+})->name('tv-nuris');
+
 /*
 |--------------------------------------------------------------------------
 | Admin Backoffice (session-based, guard "web" - terpisah dari JWT "api")
