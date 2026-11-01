@@ -5,7 +5,7 @@
         <select name="barang_id" class="form-select" required>
             <option value="">-- pilih barang --</option>
             @foreach ($barangs as $b)
-                <option value="{{ $b->id }}" @selected(old('barang_id', $harga->barang_id ?? null) == $b->id)>{{ $b->nama_barang }}</option>
+                <option value="{{ $b->id }}" {{ (old('barang_id', $harga->barang_id ?? null) == $b->id) ? 'selected' : '' }}>{{ $b->nama_barang }}</option>
             @endforeach
         </select>
     </div>

@@ -9,7 +9,7 @@
         <select name="parent_id" class="form-select">
             <option value="">-- tidak ada --</option>
             @foreach ($parents as $p)
-                <option value="{{ $p->id }}" @selected(old('parent_id', $category->parent_id ?? null) == $p->id)>{{ $p->name }}</option>
+                <option value="{{ $p->id }}" {{ (old('parent_id', $category->parent_id ?? null) == $p->id) ? 'selected' : '' }}>{{ $p->name }}</option>
             @endforeach
         </select>
     </div>

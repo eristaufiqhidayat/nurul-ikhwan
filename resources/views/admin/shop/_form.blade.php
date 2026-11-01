@@ -9,7 +9,7 @@
         <select name="user_id" class="form-select" required>
             <option value="">-- pilih user --</option>
             @foreach ($users as $u)
-                <option value="{{ $u->id }}" @selected(old('user_id', $shop->user_id ?? null) == $u->id)>{{ $u->name }} ({{ $u->email }})</option>
+                <option value="{{ $u->id }}" {{ (old('user_id', $shop->user_id ?? null) == $u->id) ? 'selected' : '' }}>{{ $u->name }} ({{ $u->email }})</option>
             @endforeach
         </select>
     </div>

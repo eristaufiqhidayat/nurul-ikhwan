@@ -5,7 +5,7 @@
         <select name="id_inv" class="form-select" required>
             <option value="">-- pilih invoice --</option>
             @foreach ($invoices as $inv)
-                <option value="{{ $inv->id }}" @selected(old('id_inv', $item->id_inv ?? ($selectedInv ?? null)) == $inv->id)>
+                <option value="{{ $inv->id }}" {{ (old('id_inv', $item->id_inv ?? ($selectedInv ?? null)) == $inv->id) ? 'selected' : '' }}>
                     #{{ $inv->id }} - {{ $inv->supplier->nama ?? '-' }} ({{ $inv->tanggal }})
                 </option>
             @endforeach
@@ -16,7 +16,7 @@
         <select name="barang_id" class="form-select" required>
             <option value="">-- pilih barang --</option>
             @foreach ($barangs as $b)
-                <option value="{{ $b->id }}" @selected(old('barang_id', $item->barang_id ?? null) == $b->id)>{{ $b->nama_barang }}</option>
+                <option value="{{ $b->id }}" {{ (old('barang_id', $item->barang_id ?? null) == $b->id) ? 'selected' : '' }}>{{ $b->nama_barang }}</option>
             @endforeach
         </select>
     </div>

@@ -10,7 +10,7 @@
             <div class="col-md-4 mb-2">
                 <div class="form-check">
                     <input class="form-check-input" type="checkbox" name="menu_ids[]" value="{{ $m->id }}" id="menu-{{ $m->id }}"
-                        @checked(in_array($m->id, $assignedIds))>
+                        {{ (in_array($m->id, $assignedIds)) ? 'checked' : '' }}>
                     <label class="form-check-label" for="menu-{{ $m->id }}">{{ $m->title }}</label>
                 </div>
             </div>

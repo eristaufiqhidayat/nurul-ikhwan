@@ -9,7 +9,7 @@
         <select name="shop_id" class="form-select" required>
             <option value="">-- pilih toko --</option>
             @foreach ($shops as $s)
-                <option value="{{ $s->id }}" @selected(old('shop_id', $product->shop_id ?? null) == $s->id)>{{ $s->name }}</option>
+                <option value="{{ $s->id }}" {{ (old('shop_id', $product->shop_id ?? null) == $s->id) ? 'selected' : '' }}>{{ $s->name }}</option>
             @endforeach
         </select>
     </div>
@@ -18,7 +18,7 @@
         <select name="category_id" class="form-select" required>
             <option value="">-- pilih kategori --</option>
             @foreach ($categories as $c)
-                <option value="{{ $c->id }}" @selected(old('category_id', $product->category_id ?? null) == $c->id)>{{ $c->name }}</option>
+                <option value="{{ $c->id }}" {{ (old('category_id', $product->category_id ?? null) == $c->id) ? 'selected' : '' }}>{{ $c->name }}</option>
             @endforeach
         </select>
     </div>
@@ -34,7 +34,7 @@
         <label class="form-label">Status</label>
         <select name="status" class="form-select" required>
             @foreach (['active' => 'Aktif', 'inactive' => 'Nonaktif'] as $val => $label)
-                <option value="{{ $val }}" @selected(old('status', $product->status ?? 'active') == $val)>{{ $label }}</option>
+                <option value="{{ $val }}" {{ (old('status', $product->status ?? 'active') == $val) ? 'selected' : '' }}>{{ $label }}</option>
             @endforeach
         </select>
     </div>

@@ -22,7 +22,7 @@
                 <select name="role_id" class="form-select" required>
                     <option value="">-- pilih role --</option>
                     @foreach ($roles as $r)
-                        <option value="{{ $r->id }}" @selected(old('role_id') == $r->id)>{{ $r->name }}</option>
+                        <option value="{{ $r->id }}" {{ (old('role_id') == $r->id) ? 'selected' : '' }}>{{ $r->name }}</option>
                     @endforeach
                 </select>
             </div>

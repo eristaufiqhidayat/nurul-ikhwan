@@ -21,7 +21,7 @@
                     <label class="form-label">Status Order</label>
                     <select name="status" class="form-select">
                         @foreach (['pending','processing','shipped','completed','cancelled'] as $st)
-                            <option value="{{ $st }}" @selected($order->status == $st)>{{ ucfirst($st) }}</option>
+                            <option value="{{ $st }}" {{ ($order->status == $st) ? 'selected' : '' }}>{{ ucfirst($st) }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -29,7 +29,7 @@
                     <label class="form-label">Status Pembayaran</label>
                     <select name="payment_status" class="form-select">
                         @foreach (['unpaid','paid','refunded'] as $st)
-                            <option value="{{ $st }}" @selected($order->payment_status == $st)>{{ ucfirst($st) }}</option>
+                            <option value="{{ $st }}" {{ ($order->payment_status == $st) ? 'selected' : '' }}>{{ ucfirst($st) }}</option>
                         @endforeach
                     </select>
                 </div>

@@ -11,8 +11,8 @@
     <div class="col-md-2">
         <label class="form-label">Status</label>
         <select name="aktif" class="form-select">
-            <option value="1" @selected(old('aktif', $item->aktif ?? true))>Aktif</option>
-            <option value="0" @selected(!old('aktif', $item->aktif ?? true))>Nonaktif</option>
+            <option value="1" {{ (old('aktif', $item->aktif ?? true)) ? 'selected' : '' }}>Aktif</option>
+            <option value="0" {{ (!old('aktif', $item->aktif ?? true)) ? 'selected' : '' }}>Nonaktif</option>
         </select>
     </div>
     <div class="col-md-12">

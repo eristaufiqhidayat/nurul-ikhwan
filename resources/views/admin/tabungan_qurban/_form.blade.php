@@ -5,7 +5,7 @@
         <select name="jamaah_id" class="form-select" required>
             <option value="">-- pilih jamaah --</option>
             @foreach ($jamaahs as $j)
-                <option value="{{ $j->id }}" @selected(old('jamaah_id', $tabungan->jamaah_id ?? null) == $j->id)>{{ $j->name }}</option>
+                <option value="{{ $j->id }}" {{ (old('jamaah_id', $tabungan->jamaah_id ?? null) == $j->id) ? 'selected' : '' }}>{{ $j->name }}</option>
             @endforeach
         </select>
     </div>
@@ -25,7 +25,7 @@
         <label class="form-label">Status</label>
         <select name="status" class="form-select" required>
             @foreach (['berjalan' => 'Berjalan', 'lunas' => 'Lunas', 'batal' => 'Batal'] as $val => $label)
-                <option value="{{ $val }}" @selected(old('status', $tabungan->status ?? 'berjalan') == $val)>{{ $label }}</option>
+                <option value="{{ $val }}" {{ (old('status', $tabungan->status ?? 'berjalan') == $val) ? 'selected' : '' }}>{{ $label }}</option>
             @endforeach
         </select>
     </div>
