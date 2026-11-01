@@ -24,6 +24,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\PageInfoController;
 use App\Http\Controllers\Admin\JadwalSholatController;
 use App\Http\Controllers\Admin\KeuanganMasjidController;
+use App\Http\Controllers\Admin\GaleriKegiatanController;
 use App\Http\Controllers\TvController;
 
 /*
@@ -91,4 +92,5 @@ Route::prefix('admin')->name('admin.')->middleware('admin.auth')->group(function
     // Data untuk layar TV (/tv-nuris)
     Route::resource('jadwal-sholat', JadwalSholatController::class);
     Route::resource('keuangan-masjid', KeuanganMasjidController::class);
+    Route::resource('galeri-kegiatan', GaleriKegiatanController::class);
 });

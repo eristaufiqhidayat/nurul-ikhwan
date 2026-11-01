@@ -194,13 +194,18 @@ const PRAYER_DEFS = DB_PRAYERS
         { label: 'Isya', h: 19, m: 1 },
     ];
 
-const SLIDES = [
+const DB_SLIDES = @json($slides ?? null);
+
+// Kalau belum ada foto di Galeri Kegiatan (admin), pakai placeholder bergradasi.
+const FALLBACK_SLIDES = [
     { caption: 'Kegiatan Pengajian Rutin', bg: 'linear-gradient(135deg, #1C5F45, #0A3627)' },
     { caption: 'Sholat Jumat Berjamaah', bg: 'linear-gradient(135deg, #2A4A6B, #0A3627)' },
     { caption: 'Santunan Yatim & Dhuafa', bg: 'linear-gradient(135deg, #6B4A2A, #0A3627)' },
     { caption: 'Renovasi Serambi Masjid', bg: 'linear-gradient(135deg, #3E2A6B, #0A3627)' },
     { caption: 'Pembagian Zakat Fitrah', bg: 'linear-gradient(135deg, #2A6B52, #0A3627)' },
 ];
+
+const SLIDES = DB_SLIDES ?? FALLBACK_SLIDES;
 
 const DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu'];
 const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -213,15 +218,25 @@ const dotsEl = document.getElementById('dots');
 SLIDES.forEach((s, i) => {
     const div = document.createElement('div');
     div.className = 'slide';
-    div.style.background = s.bg;
-    div.innerHTML = `
-        <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-            <rect x="6" y="10" width="52" height="44" rx="6" stroke="#F4F0E3" stroke-opacity="0.8" stroke-width="2.5"></rect>
-            <circle cx="22" cy="24" r="5" stroke="#F4F0E3" stroke-opacity="0.8" stroke-width="2.5"></circle>
-            <path d="M10 46l14-13 9 8 8-9 13 14" stroke="#F4F0E3" stroke-opacity="0.8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></path>
-        </svg>
-        <div class="caption">${s.caption}</div>
-    `;
+
+    if (s.image) {
+        // Foto asli dari Galeri Kegiatan
+        div.style.backgroundImage = `linear-gradient(to top, rgba(9,41,29,0.85), rgba(9,41,29,0.05) 40%), url('${s.image}')`;
+        div.style.backgroundSize = 'cover';
+        div.style.backgroundPosition = 'center';
+        div.innerHTML = `<div class="caption" style="position:absolute; bottom:28px; left:0; right:0;">${s.caption}</div>`;
+    } else {
+        // Placeholder bergradasi (belum ada foto di admin)
+        div.style.background = s.bg;
+        div.innerHTML = `
+            <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <rect x="6" y="10" width="52" height="44" rx="6" stroke="#F4F0E3" stroke-opacity="0.8" stroke-width="2.5"></rect>
+                <circle cx="22" cy="24" r="5" stroke="#F4F0E3" stroke-opacity="0.8" stroke-width="2.5"></circle>
+                <path d="M10 46l14-13 9 8 8-9 13 14" stroke="#F4F0E3" stroke-opacity="0.8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></path>
+            </svg>
+            <div class="caption">${s.caption}</div>
+        `;
+    }
     slideshowEl.insertBefore(div, dotsEl);
 
     const dot = document.createElement('div');

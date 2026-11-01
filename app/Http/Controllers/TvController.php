@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\GaleriKegiatan;
 use App\Models\JadwalSholat;
 use App\Models\KeuanganMasjid;
 use Illuminate\Support\Carbon;
@@ -34,7 +35,17 @@ class TvController extends Controller
             'periode' => Carbon::parse($laporan->periode)->translatedFormat('F Y'),
         ] : null;
 
-        return view('tv', compact('prayers', 'finance'));
+        $slides = GaleriKegiatan::where('aktif', true)
+            ->orderBy('urutan')->orderByDesc('id')
+            ->get()
+            ->map(fn ($g) => [
+                'caption' => $g->caption,
+                'image' => asset('storage/galeri/' . $g->image),
+            ])
+            ->values();
+        $slides = $slides->isEmpty() ? null : $slides;
+
+        return view('tv', compact('prayers', 'finance', 'slides'));
     }
 
     private function fmt($time): string
