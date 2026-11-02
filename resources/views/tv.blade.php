@@ -28,19 +28,19 @@
     }
     .header {
         display: flex; align-items: center; justify-content: space-between;
-        padding: 3vh 4vw 2vh 4vw; position: relative; z-index: 1;
+        padding: 1.2vh 4vw 1vh 4vw; position: relative; z-index: 1;
     }
-    .brand { display: flex; align-items: center; gap: 24px; }
+    .brand { display: flex; align-items: center; gap: 14px; }
     .brand-badge {
-        height: 92px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        height: 52px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .brand-badge img { height: 100%; width: auto; display: block; }
-    .bismillah { font-family: 'Amiri', serif; font-size: 22px; color: var(--accent); margin-bottom: 2px; }
-    .brand h1 { margin: 0; font-size: 34px; font-weight: 800; letter-spacing: 0.5px; line-height: 1.15; }
-    .brand .sub { font-size: 17px; font-weight: 500; color: rgba(244,240,227,0.7); letter-spacing: 0.5px; }
+    .bismillah { font-family: 'Amiri', serif; font-size: 14px; color: var(--accent); margin-bottom: 1px; }
+    .brand h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 0.5px; line-height: 1.15; }
+    .brand .sub { font-size: 12px; font-weight: 500; color: rgba(244,240,227,0.7); letter-spacing: 0.5px; }
     .clock { text-align: right; }
-    .clock .time { font-size: 76px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
-    .clock .date { font-size: 20px; font-weight: 500; color: rgba(244,240,227,0.75); margin-top: 6px; }
+    .clock .time { font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+    .clock .date { font-size: 13px; font-weight: 500; color: rgba(244,240,227,0.75); margin-top: 3px; }
 
     .divider { position: relative; z-index: 1; border-top: 1px solid rgba(244,240,227,0.25); margin: 0 4vw; }
 
@@ -64,11 +64,11 @@
         position: relative; z-index: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
         background: rgba(5,26,18,0.55); border-top: 1px solid rgba(244,240,227,0.15);
     }
-    .prayer-item { padding: 26px 8px; text-align: center; background: transparent; transition: background 0.3s; }
+    .prayer-item { padding: 10px 8px; text-align: center; background: transparent; transition: background 0.3s; }
     .prayer-item.active { background: var(--accent); }
-    .prayer-item .label { font-size: 16px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; color: rgba(244,240,227,0.6); }
+    .prayer-item .label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: rgba(244,240,227,0.6); }
     .prayer-item.active .label { color: rgba(10,54,39,0.75); }
-    .prayer-item .time { font-size: 36px; font-weight: 800; font-variant-numeric: tabular-nums; color: #F4F0E3; margin-top: 6px; }
+    .prayer-item .time { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; color: #F4F0E3; margin-top: 3px; }
     .prayer-item.active .time { color: #0A3627; }
 </style>
 </head>
