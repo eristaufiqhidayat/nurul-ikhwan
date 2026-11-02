@@ -26,20 +26,21 @@ use App\Http\Controllers\Admin\JadwalSholatController;
 use App\Http\Controllers\Admin\KeuanganMasjidController;
 use App\Http\Controllers\Admin\GaleriKegiatanController;
 use App\Http\Controllers\TvController;
+use App\Http\Controllers\HomeController;
 
 /*
 |--------------------------------------------------------------------------
 | Web Routes
 |--------------------------------------------------------------------------
 |
-| Rute bawaan Laravel (tetap dipertahankan). Rute untuk REST API ada di
-| routes/api.php dan TIDAK diubah oleh penambahan sistem admin ini.
+| Rute untuk REST API ada di routes/api.php dan TIDAK diubah oleh
+| penambahan sistem admin/homepage ini.
 |
 */
 
-Route::get('/', function () {
-    return view('welcome');
-});
+// Homepage publik - sebelumnya redirect paksa ke /web/ (app Flutter), sekarang
+// menampilkan halaman sendiri berisi data real (Produk, Kegiatan, Kajian).
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Layar info TV masjid - halaman publik, tidak perlu login. Data diambil dari database.
 Route::get('/tv-nuris', [TvController::class, 'index'])->name('tv-nuris');
