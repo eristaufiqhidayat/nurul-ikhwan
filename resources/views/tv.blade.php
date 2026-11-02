@@ -32,9 +32,9 @@
     }
     .brand { display: flex; align-items: center; gap: 24px; }
     .brand-badge {
-        width: 92px; height: 92px; border-radius: 999px; border: 2px solid var(--accent);
-        display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        height: 92px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
+    .brand-badge img { height: 100%; width: auto; display: block; }
     .bismillah { font-family: 'Amiri', serif; font-size: 22px; color: var(--accent); margin-bottom: 2px; }
     .brand h1 { margin: 0; font-size: 34px; font-weight: 800; letter-spacing: 0.5px; line-height: 1.15; }
     .brand .sub { font-size: 17px; font-weight: 500; color: rgba(244,240,227,0.7); letter-spacing: 0.5px; }
@@ -83,12 +83,7 @@
     <div class="header">
         <div class="brand">
             <div class="brand-badge">
-                <svg width="48" height="48" viewBox="0 0 48 48" fill="none" role="img" aria-label="Lambang masjid">
-                    <path d="M24 4c3 4 3 7 0 10-3-3-3-6 0-10Z" fill="var(--accent)"></path>
-                    <path d="M10 44V26c0-7.7 6.3-14 14-14s14 6.3 14 14v18" stroke="var(--accent)" stroke-width="2.4" fill="none"></path>
-                    <rect x="6" y="40" width="36" height="4" rx="1" fill="var(--accent)"></rect>
-                    <path d="M20 44V34c0-2.2 1.8-4 4-4s4 1.8 4 4v10" stroke="var(--accent)" stroke-width="2.4" fill="none"></path>
-                </svg>
+                <img src="{{ asset('images/logo-mni.png') }}" alt="Logo Masjid Nurul Islam">
             </div>
             <div>
                 <div class="bismillah">بسم الله الرحمن الرحيم</div>
