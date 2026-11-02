@@ -192,7 +192,7 @@ showSlide(0);
 setInterval(() => {
     slideIndex = (slideIndex + 1) % SLIDES.length;
     showSlide(slideIndex);
-}, 6000);
+}, 10000);
 
 // Render prayer bar once
 const prayerBarEl = document.getElementById('prayer-bar');
