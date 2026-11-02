@@ -41,6 +41,8 @@ use App\Http\Controllers\HomeController;
 // Homepage publik - sebelumnya redirect paksa ke /web/ (app Flutter), sekarang
 // menampilkan halaman sendiri berisi data real (Produk, Kegiatan, Kajian).
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/produk/{produk}', [HomeController::class, 'produk'])->name('home.produk');
+Route::get('/info/{info}', [HomeController::class, 'info'])->name('home.info');
 
 // Layar info TV masjid - halaman publik, tidak perlu login. Data diambil dari database.
 Route::get('/tv-nuris', [TvController::class, 'index'])->name('tv-nuris');

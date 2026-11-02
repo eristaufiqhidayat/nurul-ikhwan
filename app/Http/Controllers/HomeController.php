@@ -24,4 +24,15 @@ class HomeController extends Controller
 
         return view('home', compact('productsByCategory', 'kegiatan', 'kajian', 'info'));
     }
+
+    public function produk(Product $produk)
+    {
+        $produk->load('category', 'shop');
+        return view('produk-detail', ['product' => $produk]);
+    }
+
+    public function info(PageInfo $info)
+    {
+        return view('info-detail', ['info' => $info]);
+    }
 }

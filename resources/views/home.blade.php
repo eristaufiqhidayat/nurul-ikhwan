@@ -62,13 +62,13 @@
     @else
         <div class="grid-3" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;">
             @foreach ($kegiatan as $g)
-                <div style="aspect-ratio: 4 / 3; border-radius: 14px; background: #0F4A34 url('{{ $g->image }}') center/cover; display: flex; align-items: flex-end; padding: 16px; position: relative; overflow: hidden;">
+                <a href="{{ route('home.info', $g) }}" style="aspect-ratio: 4 / 3; border-radius: 14px; background: #0F4A34 url('{{ $g->image_url }}') center/cover; display: flex; align-items: flex-end; padding: 16px; position: relative; overflow: hidden;">
                     <div style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(9,41,29,0.88), rgba(9,41,29,0) 55%);"></div>
                     <div style="position: relative; z-index: 1;">
                         <div style="font-size: 15px; font-weight: 700; color: #F4F0E3;">{{ $g->title }}</div>
                         <div style="font-size: 12px; color: rgba(244,240,227,0.75); margin-top: 2px;">{{ \Illuminate\Support\Str::limit($g->description, 60) }}</div>
                     </div>
-                </div>
+                </a>
             @endforeach
         </div>
     @endif
@@ -82,13 +82,13 @@
     @else
         <div class="grid-3" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;">
             @foreach ($kajian as $k)
-                <div style="aspect-ratio: 4 / 3; border-radius: 14px; background: #0F4A34 url('{{ $k->image }}') center/cover; display: flex; align-items: flex-end; padding: 16px; position: relative; overflow: hidden;">
+                <a href="{{ route('home.info', $k) }}" style="aspect-ratio: 4 / 3; border-radius: 14px; background: #0F4A34 url('{{ $k->image_url }}') center/cover; display: flex; align-items: flex-end; padding: 16px; position: relative; overflow: hidden;">
                     <div style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(9,41,29,0.88), rgba(9,41,29,0) 55%);"></div>
                     <div style="position: relative; z-index: 1;">
                         <div style="font-size: 15px; font-weight: 700; color: #F4F0E3;">{{ $k->title }}</div>
                         <div style="font-size: 12px; color: rgba(244,240,227,0.75); margin-top: 2px;">{{ \Illuminate\Support\Str::limit($k->description, 60) }}</div>
                     </div>
-                </div>
+                </a>
             @endforeach
         </div>
     @endif
@@ -125,10 +125,10 @@
                 <div class="grid-4" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;">
                     @foreach ($products as $p)
                         @php $habis = $p->stock <= 0; @endphp
-                        <div style="background: #FFFFFF; border: 1px solid #EDE7D6; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column;">
+                        <a href="{{ route('home.produk', $p) }}" style="background: #FFFFFF; border: 1px solid #EDE7D6; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column;">
                             <div style="aspect-ratio: 4 / 3; background: {{ $habis ? '#C9C2AE' : '#0F4A34' }}; display: flex; align-items: center; justify-content: center;">
-                                @if ($p->image)
-                                    <img src="{{ $p->image }}" alt="{{ $p->name }}" style="width:100%; height:100%; object-fit:cover;">
+                                @if ($p->image_url)
+                                    <img src="{{ $p->image_url }}" alt="{{ $p->name }}" style="width:100%; height:100%; object-fit:cover;">
                                 @elseif ($habis)
                                     <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: rgba(244,240,227,0.75);">Belum Tersedia</span>
                                 @endif
@@ -141,7 +141,7 @@
                                     <span style="font-size: 12px; font-weight: 600; color: {{ $habis ? '#C0392B' : '#5B6B63' }};">{{ $habis ? 'Habis' : 'Stok ' . $p->stock }}</span>
                                 </div>
                             </div>
-                        </div>
+                        </a>
                     @endforeach
                 </div>
             </div>

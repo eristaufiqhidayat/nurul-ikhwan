@@ -23,4 +23,16 @@ class PageInfo extends Model
         'icon',
         'category'
     ];
+
+    public function getImageUrlAttribute(): ?string
+    {
+        if (!$this->image) {
+            return null;
+        }
+        if (str_starts_with($this->image, 'http://') || str_starts_with($this->image, 'https://')) {
+            return $this->image;
+        }
+        $path = str_contains($this->image, '/') ? $this->image : 'uploads/' . $this->image;
+        return asset('storage/' . $path);
+    }
 }

@@ -35,4 +35,22 @@ class Product extends Model
     {
         return $this->belongsTo(Category::class);
     }
+
+    /**
+     * URL gambar produk yang bisa langsung dipakai di <img src>.
+     * Kode lama menyimpan 'image' dengan 2 cara berbeda: kadang hanya nama
+     * file (disimpan ke storage/uploads/...) dan kadang path lengkap dengan
+     * folder sendiri (mis. "products/xxx.jpg"). Keduanya ditangani di sini.
+     */
+    public function getImageUrlAttribute(): ?string
+    {
+        if (!$this->image) {
+            return null;
+        }
+        if (str_starts_with($this->image, 'http://') || str_starts_with($this->image, 'https://')) {
+            return $this->image;
+        }
+        $path = str_contains($this->image, '/') ? $this->image : 'uploads/' . $this->image;
+        return asset('storage/' . $path);
+    }
 }
