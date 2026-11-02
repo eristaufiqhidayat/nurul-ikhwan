@@ -17,7 +17,7 @@
         .grid-3 { grid-template-columns: repeat(1, minmax(0,1fr)) !important; }
     }
     .slideshow { position: relative; width: 100%; aspect-ratio: 16 / 7; border-radius: 18px; overflow: hidden; background: #09291D; }
-    .slideshow .slide { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity 1s ease; }
+    .slideshow .slide { position: absolute; inset: 0; background-size: contain; background-position: center; background-repeat: no-repeat; opacity: 0; transition: opacity 1s ease; }
     .slideshow .slide.active { opacity: 1; }
     .slideshow .dots { position: absolute; bottom: 14px; left: 0; right: 0; display: flex; justify-content: center; gap: 7px; z-index: 2; }
     .slideshow .dot { width: 7px; height: 7px; border-radius: 999px; background: rgba(244,240,227,0.35); transition: background 0.3s; }
