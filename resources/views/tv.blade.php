@@ -157,10 +157,12 @@ SLIDES.forEach((s, i) => {
 
     if (s.image) {
         // Foto asli dari Galeri Kegiatan - full image
-        div.style.backgroundImage = `linear-gradient(to top, rgba(9,41,29,0.85), rgba(9,41,29,0.05) 40%), url('${s.image}')`;
-        div.style.backgroundSize = 'cover';
+        div.style.backgroundColor = '#09291D';
+        div.style.backgroundImage = `url('${s.image}')`;
+        div.style.backgroundSize = 'contain';
         div.style.backgroundPosition = 'center';
-        div.innerHTML = `<div class="caption" style="position:absolute; bottom:28px; left:0; right:0;">${s.caption}</div>`;
+        div.style.backgroundRepeat = 'no-repeat';
+        // Poster/foto sudah lengkap dengan info di dalamnya - tidak perlu caption tambahan.
     } else {
         // Placeholder bergradasi (belum ada foto di admin)
         div.style.background = s.bg;
