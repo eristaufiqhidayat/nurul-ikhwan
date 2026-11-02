@@ -63,6 +63,7 @@
                 <a href="{{ route('admin.menu.index') }}" class="{{ request()->routeIs('admin.menu.*') ? 'active' : '' }}"><i class="bi bi-list-nested"></i> Menu</a>
                 <a href="{{ route('admin.menu-role.index') }}" class="{{ request()->routeIs('admin.menu-role.*') ? 'active' : '' }}"><i class="bi bi-diagram-3"></i> Menu per Role</a>
                 <a href="{{ route('admin.pageinfo.index') }}" class="{{ request()->routeIs('admin.pageinfo.*') ? 'active' : '' }}"><i class="bi bi-info-circle"></i> Page Info</a>
+                <a href="{{ route('admin.sekilas-info.index') }}" class="{{ request()->routeIs('admin.sekilas-info.*') ? 'active' : '' }}"><i class="bi bi-megaphone"></i> Sekilas Info</a>
             @endif
         </div>
     </nav>

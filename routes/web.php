@@ -25,6 +25,7 @@ use App\Http\Controllers\Admin\PageInfoController;
 use App\Http\Controllers\Admin\JadwalSholatController;
 use App\Http\Controllers\Admin\KeuanganMasjidController;
 use App\Http\Controllers\Admin\GaleriKegiatanController;
+use App\Http\Controllers\Admin\SekilasInfoController;
 use App\Http\Controllers\TvController;
 use App\Http\Controllers\HomeController;
 
@@ -99,5 +100,6 @@ Route::prefix('admin')->name('admin.')->middleware('admin.auth')->group(function
         Route::put('menu-role/{role}', [MenuRoleController::class, 'update'])->name('menu-role.update');
         Route::resource('user', UserController::class);
         Route::resource('pageinfo', PageInfoController::class);
+        Route::resource('sekilas-info', SekilasInfoController::class)->except(['show']);
     });
 });
