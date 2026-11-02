@@ -16,6 +16,13 @@
         .grid-4 { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
         .grid-3 { grid-template-columns: repeat(1, minmax(0,1fr)) !important; }
     }
+    .slideshow { position: relative; width: 100%; aspect-ratio: 16 / 7; border-radius: 18px; overflow: hidden; background: #09291D; }
+    .slideshow .slide { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity 1s ease; }
+    .slideshow .slide.active { opacity: 1; }
+    .slideshow .dots { position: absolute; bottom: 14px; left: 0; right: 0; display: flex; justify-content: center; gap: 7px; z-index: 2; }
+    .slideshow .dot { width: 7px; height: 7px; border-radius: 999px; background: rgba(244,240,227,0.35); transition: background 0.3s; }
+    .slideshow .dot.active { background: #D8B04A; }
+    @media (max-width: 720px) { .slideshow { aspect-ratio: 4 / 3; } }
 </style>
 </head>
 <body>
@@ -54,8 +61,41 @@
     </div>
 </section>
 
+<!-- ============ SLIDESHOW FOTO (sumber sama dengan /tv-nuris) ============ -->
+@if ($slides->isNotEmpty())
+<section class="wrap" style="margin-top: -30px; position: relative; z-index: 1; padding-bottom: 8px;">
+    <div class="slideshow" id="home-slideshow">
+        @foreach ($slides as $i => $s)
+            <div class="slide {{ $i === 0 ? 'active' : '' }}" style="background-image: url('{{ $s['image'] }}');"></div>
+        @endforeach
+        <div class="dots">
+            @foreach ($slides as $i => $s)
+                <div class="dot {{ $i === 0 ? 'active' : '' }}"></div>
+            @endforeach
+        </div>
+    </div>
+</section>
+<script>
+(function () {
+    var root = document.getElementById('home-slideshow');
+    if (!root) return;
+    var slides = root.querySelectorAll('.slide');
+    var dots = root.querySelectorAll('.dot');
+    if (slides.length < 2) return;
+    var i = 0;
+    setInterval(function () {
+        slides[i].classList.remove('active');
+        dots[i].classList.remove('active');
+        i = (i + 1) % slides.length;
+        slides[i].classList.add('active');
+        dots[i].classList.add('active');
+    }, 5000);
+})();
+</script>
+@endif
+
 <!-- ============ KEGIATAN ============ -->
-<section id="kegiatan" class="wrap" style="margin-top: -30px; position: relative; z-index: 1; padding-bottom: 8px;">
+<section id="kegiatan" class="wrap" style="margin-top: 24px; padding-bottom: 8px;">
     <h2 style="margin: 0 0 20px; font-size: 22px; font-weight: 800; color: #0A3627;">Kegiatan</h2>
     @if ($kegiatan->isEmpty())
         <p style="color:#5B6B63; font-size: 14px;">Belum ada info kegiatan.</p>
