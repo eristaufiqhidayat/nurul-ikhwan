@@ -45,43 +45,17 @@
     .divider { position: relative; z-index: 1; border-top: 1px solid rgba(244,240,227,0.25); margin: 0 4vw; }
 
     .middle {
-        flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-        gap: 22px; padding: 10px 4vw 0 4vw; position: relative; z-index: 1; min-height: 0;
+        flex-grow: 1; display: flex; flex-direction: column;
+        padding: 20px 4vw 0 4vw; position: relative; z-index: 1; min-height: 0;
     }
-    .countdown-pill {
-        display: flex; align-items: baseline; gap: 16px; background: rgba(244,240,227,0.06);
-        border-radius: 999px; padding: 12px 36px; flex-shrink: 0;
-    }
-    .countdown-pill .label { font-size: 18px; font-weight: 600; color: rgba(244,240,227,0.75); text-transform: uppercase; letter-spacing: 1.5px; }
-    .countdown-pill .value { font-size: 32px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent); }
 
-    .panels { display: flex; gap: 24px; width: 100%; max-width: 1472px; flex-grow: 1; min-height: 0; }
-
-    .finance {
-        flex: 1 1 0; min-width: 0; background: rgba(244,240,227,0.06); border-radius: 20px;
-        padding: 26px 30px; display: flex; flex-direction: column; gap: 14px;
-    }
-    .finance .title { font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--accent); }
-    .finance .period { font-size: 13px; color: rgba(244,240,227,0.55); margin-top: 2px; }
-    .finance .rows { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
-    .finance .row { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 10px; border-bottom: 1px solid rgba(244,240,227,0.12); }
-    .finance .row:last-child { border-bottom: none; padding-bottom: 0; }
-    .finance .row .label { font-size: 16px; color: rgba(244,240,227,0.8); }
-    .finance .row .value { font-size: 20px; font-weight: 700; }
-    .finance .balance {
-        margin-top: auto; padding-top: 14px; border-top: 1px solid rgba(244,240,227,0.2);
-        display: flex; justify-content: space-between; align-items: baseline;
-    }
-    .finance .balance .label { font-size: 17px; font-weight: 700; }
-    .finance .balance .value { font-size: 28px; font-weight: 800; color: var(--accent); }
-
-    .slideshow { flex: 1 1 0; min-width: 0; position: relative; border-radius: 20px; overflow: hidden; background: #09291D; }
+    .slideshow { flex-grow: 1; min-height: 0; width: 100%; position: relative; border-radius: 20px; overflow: hidden; background: #09291D; }
     .slide {
         position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
         justify-content: center; gap: 16px; opacity: 0; transition: opacity 1s ease;
     }
     .slide.active { opacity: 1; }
-    .slide .caption { font-size: 19px; font-weight: 700; letter-spacing: 0.3px; color: #F4F0E3; text-align: center; padding: 0 32px; }
+    .slide .caption { font-size: 24px; font-weight: 700; letter-spacing: 0.3px; color: #F4F0E3; text-align: center; padding: 0 32px; }
     .dots { position: absolute; bottom: 18px; left: 0; right: 0; display: flex; justify-content: center; gap: 8px; z-index: 2; }
     .dot { width: 8px; height: 8px; border-radius: 999px; background: rgba(244,240,227,0.3); transition: background 0.3s; }
     .dot.active { background: var(--accent); }
@@ -131,40 +105,8 @@
     <div class="divider"></div>
 
     <div class="middle">
-        <div class="countdown-pill">
-            <span class="label">Menuju <span id="next-label">-</span></span>
-            <span class="value" id="countdown">00:00:00</span>
-        </div>
-
-        <div class="panels">
-            <div class="finance">
-                <div>
-                    <div class="title">Laporan Keuangan Masjid</div>
-                    <div class="period">Periode <span id="finance-period">{{ $finance['periode'] ?? '-' }}</span></div>
-                </div>
-                <div class="rows">
-                    <div class="row">
-                        <span class="label">Pemasukan (Infaq Jumat)</span>
-                        <span class="value">Rp {{ $finance['infaq'] ?? '[ISI NOMINAL]' }}</span>
-                    </div>
-                    <div class="row">
-                        <span class="label">Pemasukan Donasi Lain</span>
-                        <span class="value">Rp {{ $finance['donasi'] ?? '[ISI NOMINAL]' }}</span>
-                    </div>
-                    <div class="row">
-                        <span class="label">Pengeluaran Bulan Ini</span>
-                        <span class="value">Rp {{ $finance['pengeluaran'] ?? '[ISI NOMINAL]' }}</span>
-                    </div>
-                </div>
-                <div class="balance">
-                    <span class="label">Saldo Kas Masjid</span>
-                    <span class="value">Rp {{ $finance['saldo'] ?? '[ISI SALDO]' }}</span>
-                </div>
-            </div>
-
-            <div class="slideshow" id="slideshow">
-                <div class="dots" id="dots"></div>
-            </div>
+        <div class="slideshow" id="slideshow">
+            <div class="dots" id="dots"></div>
         </div>
     </div>
 
@@ -175,7 +117,6 @@
 // ------- Data jadwal sholat: dari database (controller TvController) kalau ada,
 // fallback ke nilai statis supaya halaman tetap tampil sebelum admin mengisi data. -------
 const DB_PRAYERS = @json($prayers ?? null);
-const HAS_DB_FINANCE = {{ $finance ? 'true' : 'false' }};
 
 function parseHM(str) {
     const [h, m] = str.split(':').map(Number);
@@ -220,7 +161,7 @@ SLIDES.forEach((s, i) => {
     div.className = 'slide';
 
     if (s.image) {
-        // Foto asli dari Galeri Kegiatan
+        // Foto asli dari Galeri Kegiatan - full image
         div.style.backgroundImage = `linear-gradient(to top, rgba(9,41,29,0.85), rgba(9,41,29,0.05) 40%), url('${s.image}')`;
         div.style.backgroundSize = 'cover';
         div.style.backgroundPosition = 'center';
@@ -229,7 +170,7 @@ SLIDES.forEach((s, i) => {
         // Placeholder bergradasi (belum ada foto di admin)
         div.style.background = s.bg;
         div.innerHTML = `
-            <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <svg width="80" height="80" viewBox="0 0 64 64" fill="none" aria-hidden="true">
                 <rect x="6" y="10" width="52" height="44" rx="6" stroke="#F4F0E3" stroke-opacity="0.8" stroke-width="2.5"></rect>
                 <circle cx="22" cy="24" r="5" stroke="#F4F0E3" stroke-opacity="0.8" stroke-width="2.5"></circle>
                 <path d="M10 46l14-13 9 8 8-9 13 14" stroke="#F4F0E3" stroke-opacity="0.8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></path>
@@ -270,40 +211,19 @@ PRAYER_DEFS.forEach((p) => {
 });
 const prayerItemEls = prayerBarEl.querySelectorAll('.prayer-item');
 
-// Tick every second: clock, date, countdown, active prayer highlight
+// Tick every second: clock, date, active prayer highlight
 function tick() {
     const now = new Date();
 
     document.getElementById('clock-time').textContent =
         `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-    const dateStr = `${DAYS[now.getDay()]}, ${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
-    document.getElementById('clock-date').textContent = dateStr;
-    if (!HAS_DB_FINANCE) {
-        document.getElementById('finance-period').textContent = dateStr;
-    }
+    document.getElementById('clock-date').textContent =
+        `${DAYS[now.getDay()]}, ${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
 
     const todayTimes = PRAYER_DEFS.map((p) => ({
         ...p,
         date: new Date(now.getFullYear(), now.getMonth(), now.getDate(), p.h, p.m, 0),
     }));
-
-    let next = todayTimes.find((p) => p.date.getTime() > now.getTime());
-    let nextLabel, nextDate;
-    if (next) {
-        nextLabel = next.label;
-        nextDate = next.date;
-    } else {
-        const first = PRAYER_DEFS[0];
-        nextDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, first.h, first.m, 0);
-        nextLabel = first.label;
-    }
-    document.getElementById('next-label').textContent = nextLabel;
-
-    const diffSec = Math.max(0, Math.floor((nextDate.getTime() - now.getTime()) / 1000));
-    const hh = Math.floor(diffSec / 3600);
-    const mm = Math.floor((diffSec % 3600) / 60);
-    const ss = diffSec % 60;
-    document.getElementById('countdown').textContent = `${pad(hh)}:${pad(mm)}:${pad(ss)}`;
 
     let activeIdx = -1;
     todayTimes.forEach((p, i) => { if (p.date.getTime() <= now.getTime()) activeIdx = i; });
@@ -315,7 +235,7 @@ tick();
 setInterval(tick, 1000);
 
 // Auto-refresh halaman secara berkala supaya perubahan dari admin (foto kegiatan baru,
-// update laporan keuangan, jadwal sholat) otomatis muncul di layar TV tanpa refresh manual.
+// jadwal sholat) otomatis muncul di layar TV tanpa refresh manual.
 const AUTO_REFRESH_MS = 1 * 60 * 1000; // 1 menit
 setTimeout(() => window.location.reload(), AUTO_REFRESH_MS);
 </script>
