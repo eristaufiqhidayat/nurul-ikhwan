@@ -1,10 +1,18 @@
 @csrf
 <div class="row g-3">
-    <div class="col-md-8">
+    <div class="col-md-6">
         <label class="form-label">Caption / Judul Kegiatan</label>
         <input type="text" name="caption" class="form-control" value="{{ old('caption', $item->caption ?? '') }}" required>
     </div>
-    <div class="col-md-2">
+    <div class="col-md-3">
+        <label class="form-label">Kategori</label>
+        <select name="kategori" class="form-select">
+            <option value="kegiatan" {{ (old('kategori', $item->kategori ?? 'kegiatan') == 'kegiatan') ? 'selected' : '' }}>Kegiatan</option>
+            <option value="kajian" {{ (old('kategori', $item->kategori ?? 'kegiatan') == 'kajian') ? 'selected' : '' }}>Kajian</option>
+        </select>
+        <div class="form-text">Menentukan muncul di bagian "Kegiatan" atau "Kajian" di homepage app.</div>
+    </div>
+    <div class="col-md-1">
         <label class="form-label">Urutan</label>
         <input type="number" name="urutan" class="form-control" value="{{ old('urutan', $item->urutan ?? 0) }}">
     </div>

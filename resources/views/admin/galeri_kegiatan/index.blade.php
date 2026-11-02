@@ -3,7 +3,7 @@
 @section('content')
 <div class="card"><div class="card-body">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <p class="text-muted small mb-0">Foto di sini ditampilkan bergantian di slideshow halaman TV (<code>/tv-nuris</code>), urut berdasarkan kolom "Urutan". Hanya yang "Aktif" yang ditampilkan.</p>
+        <p class="text-muted small mb-0">Foto di sini ditampilkan bergantian di slideshow halaman TV (<code>/tv-nuris</code>), urut berdasarkan kolom "Urutan". Hanya yang "Aktif" yang ditampilkan. Setiap foto otomatis juga tampil sebagai berita Kegiatan/Kajian di homepage app.</p>
         <a href="{{ route('admin.galeri-kegiatan.create') }}" class="btn btn-primary btn-sm flex-shrink-0 ms-3"><i class="bi bi-plus-lg"></i> Tambah Foto</a>
     </div>
     <div class="row g-3">
@@ -13,6 +13,7 @@
                     <img src="{{ asset('storage/galeri/' . $it->image) }}" class="card-img-top" style="height:140px; object-fit:cover;" alt="{{ $it->caption }}">
                     <div class="card-body p-2">
                         <div class="small fw-semibold">{{ $it->caption }}</div>
+                        <div class="small"><span class="badge bg-{{ $it->kategori === 'kajian' ? 'info text-dark' : 'secondary' }}">{{ ucfirst($it->kategori) }}</span></div>
                         <div class="small text-muted">Urutan: {{ $it->urutan }} &middot; {{ $it->aktif ? 'Aktif' : 'Nonaktif' }}</div>
                         <div class="mt-2 d-flex gap-1">
                             <a href="{{ route('admin.galeri-kegiatan.edit', $it) }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
