@@ -355,7 +355,8 @@ function tickNextAzan(now, todayTimes) {
     const mm = Math.floor((diffSec % 3600) / 60);
     const ss = diffSec % 60;
 
-    nextAzanLabelEl.textContent = 'Menuju Azan ' + nextLabel;
+    // Terbit bukan azan (waktu syuruk/matahari terbit), jadi label-nya beda dari yang lain.
+    nextAzanLabelEl.textContent = nextLabel === 'Terbit' ? 'Menuju Waktu Suruk' : ('Menuju Azan ' + nextLabel);
     nextAzanCountdownEl.textContent = `${pad(hh)}:${pad(mm)}:${pad(ss)}`;
 }
 
