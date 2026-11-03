@@ -136,7 +136,7 @@
             </svg>
             <div class="label" id="qobliyah-label">Waktu Sholat</div>
             <div class="sub">Jeda untuk sholat sunnah qobliyah</div>
-            <div class="countdown" id="qobliyah-countdown">15:00</div>
+            <div class="countdown" id="qobliyah-countdown">17:00</div>
             <div class="note">Iqamah dikumandangkan setelah hitungan selesai</div>
         </div>
     </div>
@@ -246,7 +246,7 @@ const prayerItemEls = prayerBarEl.querySelectorAll('.prayer-item');
 // lalu berbunyi alarm dan popup tertutup sendiri. Imsak & Terbit tidak memicu popup. -------
 const QOBLIYAH_LABELS = ['Subuh', 'Dzuhur', 'Ashar', 'Maghrib', 'Isya'];
 const QOBLIYAH_DEFS = PRAYER_DEFS.filter((p) => QOBLIYAH_LABELS.includes(p.label));
-const QOBLIYAH_WINDOW_SEC = 15 * 60; // 15 menit
+const QOBLIYAH_WINDOW_SEC = 17 * 60; // 17 menit
 
 const qobliyahOverlayEl = document.getElementById('qobliyah-overlay');
 const qobliyahLabelEl = document.getElementById('qobliyah-label');
