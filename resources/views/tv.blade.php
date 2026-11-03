@@ -255,7 +255,11 @@ let qobliyahAzanMs = null; // azan yang popup-nya sedang tampil
 let qobliyahAlarmedForMs = null; // azan yang alarm-nya sudah dibunyikan (cegah bunyi berulang)
 
 function findActiveQobliyah(now) {
+    const isJumat = now.getDay() === 5; // 5 = Jumat
     for (const p of QOBLIYAH_DEFS) {
+        // Jumat: slot waktu "Dzuhur" dipakai untuk sholat Jumat (azan -> khutbah, bukan jeda
+        // sholat sunnah qobliyah), jadi popup tidak ditampilkan untuk slot ini di hari Jumat.
+        if (isJumat && p.label === 'Dzuhur') continue;
         const azan = new Date(now.getFullYear(), now.getMonth(), now.getDate(), p.h, p.m, 0);
         const elapsedSec = (now.getTime() - azan.getTime()) / 1000;
         if (elapsedSec >= 0 && elapsedSec < QOBLIYAH_WINDOW_SEC) {
