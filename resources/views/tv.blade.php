@@ -30,7 +30,19 @@
         display: flex; align-items: center; justify-content: space-between;
         padding: 1.2vh 4vw 1vh 4vw; position: relative; z-index: 1;
     }
-    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand { flex: 1; display: flex; align-items: center; gap: 14px; }
+    .next-azan {
+        flex: 0 0 auto; display: flex; align-items: baseline; gap: 12px;
+        background: rgba(244,240,227,0.06); border-radius: 999px; padding: 10px 28px;
+    }
+    .next-azan .label {
+        font-size: 13px; font-weight: 600; color: rgba(244,240,227,0.75);
+        text-transform: uppercase; letter-spacing: 1.5px; white-space: nowrap;
+    }
+    .next-azan .countdown {
+        font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums;
+        color: var(--accent); white-space: nowrap;
+    }
     .brand-badge {
         height: 52px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
@@ -38,7 +50,7 @@
     .bismillah { font-family: 'Amiri', serif; font-size: 14px; color: var(--accent); margin-bottom: 1px; }
     .brand h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 0.5px; line-height: 1.15; }
     .brand .sub { font-size: 12px; font-weight: 500; color: rgba(244,240,227,0.7); letter-spacing: 0.5px; }
-    .clock { text-align: right; }
+    .clock { flex: 1; text-align: right; }
     .clock .time { font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
     .clock .date { font-size: 13px; font-weight: 500; color: rgba(244,240,227,0.75); margin-top: 3px; }
 
@@ -111,6 +123,10 @@
                 <h1>MASJID NURUL ISLAM</h1>
                 <div class="sub">Dewan Kemakmuran Masjid &middot; Pondok Kopi</div>
             </div>
+        </div>
+        <div class="next-azan">
+            <span class="label" id="next-azan-label">Menuju Azan</span>
+            <span class="countdown" id="next-azan-countdown">--:--:--</span>
         </div>
         <div class="clock">
             <div class="time" id="clock-time">--:--:--</div>
@@ -316,6 +332,33 @@ function tickQobliyah(now) {
     }
 }
 
+// Hitung mundur menuju azan berikutnya (dari seluruh 7 waktu: Imsak..Isya),
+// ditampilkan sejajar dengan jam di header.
+const nextAzanLabelEl = document.getElementById('next-azan-label');
+const nextAzanCountdownEl = document.getElementById('next-azan-countdown');
+
+function tickNextAzan(now, todayTimes) {
+    let next = todayTimes.find((p) => p.date.getTime() > now.getTime());
+    let nextLabel;
+    let nextDate;
+    if (next) {
+        nextLabel = next.label;
+        nextDate = next.date;
+    } else {
+        const first = PRAYER_DEFS[0];
+        nextDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, first.h, first.m, 0);
+        nextLabel = first.label;
+    }
+
+    const diffSec = Math.max(0, Math.floor((nextDate.getTime() - now.getTime()) / 1000));
+    const hh = Math.floor(diffSec / 3600);
+    const mm = Math.floor((diffSec % 3600) / 60);
+    const ss = diffSec % 60;
+
+    nextAzanLabelEl.textContent = 'Menuju Azan ' + nextLabel;
+    nextAzanCountdownEl.textContent = `${pad(hh)}:${pad(mm)}:${pad(ss)}`;
+}
+
 // Tick every second: clock, date, active prayer highlight, popup qobliyah
 function tick() {
     const now = new Date();
@@ -336,6 +379,7 @@ function tick() {
 
     prayerItemEls.forEach((el, i) => el.classList.toggle('active', i === activeIdx));
 
+    tickNextAzan(now, todayTimes);
     tickQobliyah(now);
 }
 tick();
