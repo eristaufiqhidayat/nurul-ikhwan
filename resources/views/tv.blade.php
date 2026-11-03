@@ -70,6 +70,27 @@
     .prayer-item.active .label { color: rgba(10,54,39,0.75); }
     .prayer-item .time { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; color: #F4F0E3; margin-top: 3px; }
     .prayer-item.active .time { color: #0A3627; }
+
+    /* Popup jeda sholat sunnah qobliyah: muncul otomatis setelah azan */
+    .qobliyah-overlay {
+        display: none;
+        position: absolute; inset: 0; z-index: 50;
+        background: rgba(5,18,13,0.88);
+        align-items: center; justify-content: center;
+    }
+    .qobliyah-overlay.visible { display: flex; }
+    .qobliyah-card {
+        background: linear-gradient(160deg, #0F4A34, #0A3627);
+        border: 1px solid rgba(244,240,227,0.2); border-radius: 28px;
+        padding: 56px 72px; display: flex; flex-direction: column; align-items: center; gap: 18px;
+        box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+    }
+    .qobliyah-card .label {
+        font-size: 17px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--accent);
+    }
+    .qobliyah-card .sub { font-size: 24px; font-weight: 600; color: rgba(244,240,227,0.9); text-align: center; }
+    .qobliyah-card .countdown { font-size: 96px; font-weight: 800; font-variant-numeric: tabular-nums; color: #F4F0E3; line-height: 1; }
+    .qobliyah-card .note { font-size: 16px; color: rgba(244,240,227,0.6); }
 </style>
 </head>
 <body>
@@ -106,6 +127,19 @@
     </div>
 
     <div class="prayer-bar" id="prayer-bar"></div>
+
+    <div class="qobliyah-overlay" id="qobliyah-overlay">
+        <div class="qobliyah-card">
+            <svg width="56" height="56" viewBox="0 0 56 56" fill="none" role="img" aria-label="Lonceng pengingat">
+                <path d="M28 6c-9 0-15 7-15 16v8l-5 8h40l-5-8v-8c0-9-6-16-15-16Z" stroke="var(--accent)" stroke-width="2.6" stroke-linejoin="round"></path>
+                <path d="M22 44a6 6 0 0 0 12 0" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round"></path>
+            </svg>
+            <div class="label" id="qobliyah-label">Waktu Sholat</div>
+            <div class="sub">Jeda untuk sholat sunnah qobliyah</div>
+            <div class="countdown" id="qobliyah-countdown">15:00</div>
+            <div class="note">Iqamah dikumandangkan setelah hitungan selesai</div>
+        </div>
+    </div>
 </div>
 
 <script>
@@ -208,7 +242,77 @@ PRAYER_DEFS.forEach((p) => {
 });
 const prayerItemEls = prayerBarEl.querySelectorAll('.prayer-item');
 
-// Tick every second: clock, date, active prayer highlight
+// ------- Jeda sholat sunnah qobliyah: muncul otomatis 15 menit setelah azan,
+// lalu berbunyi alarm dan popup tertutup sendiri. Imsak & Terbit tidak memicu popup. -------
+const QOBLIYAH_LABELS = ['Subuh', 'Dzuhur', 'Ashar', 'Maghrib', 'Isya'];
+const QOBLIYAH_DEFS = PRAYER_DEFS.filter((p) => QOBLIYAH_LABELS.includes(p.label));
+const QOBLIYAH_WINDOW_SEC = 15 * 60; // 15 menit
+
+const qobliyahOverlayEl = document.getElementById('qobliyah-overlay');
+const qobliyahLabelEl = document.getElementById('qobliyah-label');
+const qobliyahCountdownEl = document.getElementById('qobliyah-countdown');
+let qobliyahAzanMs = null; // azan yang popup-nya sedang tampil
+let qobliyahAlarmedForMs = null; // azan yang alarm-nya sudah dibunyikan (cegah bunyi berulang)
+
+function findActiveQobliyah(now) {
+    for (const p of QOBLIYAH_DEFS) {
+        const azan = new Date(now.getFullYear(), now.getMonth(), now.getDate(), p.h, p.m, 0);
+        const elapsedSec = (now.getTime() - azan.getTime()) / 1000;
+        if (elapsedSec >= 0 && elapsedSec < QOBLIYAH_WINDOW_SEC) {
+            return { label: p.label, azanMs: azan.getTime() };
+        }
+    }
+    return null;
+}
+
+function playAlarm() {
+    try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const beep = (time, freq) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.0001, time);
+            gain.gain.exponentialRampToValueAtTime(0.5, time + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.38);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(time);
+            osc.stop(time + 0.42);
+        };
+        const start = ctx.currentTime + 0.05;
+        for (let i = 0; i < 5; i++) {
+            beep(start + i * 0.5, i % 2 === 0 ? 880 : 660);
+        }
+    } catch (e) {
+        // audio tidak tersedia di lingkungan ini (mis. autoplay diblokir browser)
+    }
+}
+
+function tickQobliyah(now) {
+    const active = findActiveQobliyah(now);
+
+    if (active) {
+        qobliyahAzanMs = active.azanMs;
+        qobliyahLabelEl.textContent = 'Waktu Sholat ' + active.label;
+
+        const secLeft = Math.max(0, Math.round(QOBLIYAH_WINDOW_SEC - (now.getTime() - active.azanMs) / 1000));
+        qobliyahCountdownEl.textContent = `${pad(Math.floor(secLeft / 60))}:${pad(secLeft % 60)}`;
+
+        qobliyahOverlayEl.classList.add('visible');
+    } else if (qobliyahOverlayEl.classList.contains('visible')) {
+        // jendela 15 menit baru saja berakhir: bunyikan alarm sekali, lalu tutup popup
+        if (qobliyahAlarmedForMs !== qobliyahAzanMs) {
+            playAlarm();
+            qobliyahAlarmedForMs = qobliyahAzanMs;
+        }
+        qobliyahOverlayEl.classList.remove('visible');
+    }
+}
+
+// Tick every second: clock, date, active prayer highlight, popup qobliyah
 function tick() {
     const now = new Date();
 
@@ -227,6 +331,8 @@ function tick() {
     if (activeIdx === -1) activeIdx = todayTimes.length - 1;
 
     prayerItemEls.forEach((el, i) => el.classList.toggle('active', i === activeIdx));
+
+    tickQobliyah(now);
 }
 tick();
 setInterval(tick, 1000);
