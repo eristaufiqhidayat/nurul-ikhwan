@@ -47,6 +47,9 @@ Route::get('/info/{info}', [HomeController::class, 'info'])->name('home.info');
 
 // Layar info TV masjid - halaman publik, tidak perlu login. Data diambil dari database.
 Route::get('/tv-nuris', [TvController::class, 'index'])->name('tv-nuris');
+// Endpoint JSON untuk sinkron data berkala dari layar TV tanpa reload penuh
+// (supaya tahan jaringan tidak stabil - lihat script di tv.blade.php).
+Route::get('/tv-nuris/data', [TvController::class, 'data'])->name('tv-nuris.data');
 
 /*
 |--------------------------------------------------------------------------

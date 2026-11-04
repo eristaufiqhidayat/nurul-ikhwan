@@ -168,7 +168,9 @@ function parseHM(str) {
     return { h, m };
 }
 
-const PRAYER_DEFS = DB_PRAYERS
+// `let` (bukan `const`) karena data ini disinkron ulang berkala lewat fetch,
+// tanpa reload halaman - lihat refreshData() di bagian bawah.
+let PRAYER_DEFS = DB_PRAYERS
     ? DB_PRAYERS.map((p) => ({ label: p.label, ...parseHM(p.time) }))
     : [
         { label: 'Imsak', h: 3, m: 58 },
@@ -191,77 +193,97 @@ const FALLBACK_SLIDES = [
     { caption: 'Pembagian Zakat Fitrah', bg: 'linear-gradient(135deg, #2A6B52, #0A3627)' },
 ];
 
-const SLIDES = DB_SLIDES ?? FALLBACK_SLIDES;
+let SLIDES = (DB_SLIDES && DB_SLIDES.length) ? DB_SLIDES : FALLBACK_SLIDES;
 
 const DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu'];
 const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
 function pad(n) { return String(n).padStart(2, '0'); }
 
-// Render slideshow + dots once
+// Render slideshow + dots. Dibungkus fungsi supaya bisa dipanggil ulang saat
+// refreshData() dapat data baru, tanpa reload halaman.
 const slideshowEl = document.getElementById('slideshow');
 const dotsEl = document.getElementById('dots');
-SLIDES.forEach((s, i) => {
-    const div = document.createElement('div');
-    div.className = 'slide';
-
-    if (s.image) {
-        // Foto asli dari Galeri Kegiatan - full image
-        div.style.backgroundColor = '#09291D';
-        div.style.backgroundImage = `url('${s.image}')`;
-        div.style.backgroundSize = 'contain';
-        div.style.backgroundPosition = 'center';
-        div.style.backgroundRepeat = 'no-repeat';
-        // Poster/foto sudah lengkap dengan info di dalamnya - tidak perlu caption tambahan.
-    } else {
-        // Placeholder bergradasi (belum ada foto di admin)
-        div.style.background = s.bg;
-        div.innerHTML = `
-            <svg width="80" height="80" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                <rect x="6" y="10" width="52" height="44" rx="6" stroke="#F4F0E3" stroke-opacity="0.8" stroke-width="2.5"></rect>
-                <circle cx="22" cy="24" r="5" stroke="#F4F0E3" stroke-opacity="0.8" stroke-width="2.5"></circle>
-                <path d="M10 46l14-13 9 8 8-9 13 14" stroke="#F4F0E3" stroke-opacity="0.8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></path>
-            </svg>
-            <div class="caption">${s.caption}</div>
-        `;
-    }
-    slideshowEl.insertBefore(div, dotsEl);
-
-    const dot = document.createElement('div');
-    dot.className = 'dot';
-    dotsEl.appendChild(dot);
-});
-const slideEls = slideshowEl.querySelectorAll('.slide');
-const dotEls = dotsEl.querySelectorAll('.dot');
+let slideEls = [];
+let dotEls = [];
 let slideIndex = 0;
+
 function showSlide(i) {
     slideEls.forEach((el, idx) => el.classList.toggle('active', idx === i));
     dotEls.forEach((el, idx) => el.classList.toggle('active', idx === i));
 }
-showSlide(0);
+
+function renderSlideshow() {
+    slideshowEl.querySelectorAll('.slide, .dot').forEach((el) => el.remove());
+
+    SLIDES.forEach((s) => {
+        const div = document.createElement('div');
+        div.className = 'slide';
+
+        if (s.image) {
+            // Foto asli dari Galeri Kegiatan - full image
+            div.style.backgroundColor = '#09291D';
+            div.style.backgroundImage = `url('${s.image}')`;
+            div.style.backgroundSize = 'contain';
+            div.style.backgroundPosition = 'center';
+            div.style.backgroundRepeat = 'no-repeat';
+            // Poster/foto sudah lengkap dengan info di dalamnya - tidak perlu caption tambahan.
+        } else {
+            // Placeholder bergradasi (belum ada foto di admin)
+            div.style.background = s.bg;
+            div.innerHTML = `
+                <svg width="80" height="80" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                    <rect x="6" y="10" width="52" height="44" rx="6" stroke="#F4F0E3" stroke-opacity="0.8" stroke-width="2.5"></rect>
+                    <circle cx="22" cy="24" r="5" stroke="#F4F0E3" stroke-opacity="0.8" stroke-width="2.5"></circle>
+                    <path d="M10 46l14-13 9 8 8-9 13 14" stroke="#F4F0E3" stroke-opacity="0.8" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></path>
+                </svg>
+                <div class="caption">${s.caption}</div>
+            `;
+        }
+        slideshowEl.insertBefore(div, dotsEl);
+
+        const dot = document.createElement('div');
+        dot.className = 'dot';
+        dotsEl.appendChild(dot);
+    });
+
+    slideEls = slideshowEl.querySelectorAll('.slide');
+    dotEls = dotsEl.querySelectorAll('.dot');
+    slideIndex = 0;
+    showSlide(0);
+}
+renderSlideshow();
+
 setInterval(() => {
+    if (!SLIDES.length) return;
     slideIndex = (slideIndex + 1) % SLIDES.length;
     showSlide(slideIndex);
 }, 10000);
 
-// Render prayer bar once
+// Render prayer bar. Dibungkus fungsi dengan alasan sama seperti slideshow.
 const prayerBarEl = document.getElementById('prayer-bar');
-PRAYER_DEFS.forEach((p) => {
-    const div = document.createElement('div');
-    div.className = 'prayer-item';
-    div.dataset.label = p.label;
-    div.innerHTML = `
-        <div class="label">${p.label}</div>
-        <div class="time">${pad(p.h)}:${pad(p.m)}</div>
-    `;
-    prayerBarEl.appendChild(div);
-});
-const prayerItemEls = prayerBarEl.querySelectorAll('.prayer-item');
+let prayerItemEls = [];
+
+function renderPrayerBar() {
+    prayerBarEl.innerHTML = '';
+    PRAYER_DEFS.forEach((p) => {
+        const div = document.createElement('div');
+        div.className = 'prayer-item';
+        div.dataset.label = p.label;
+        div.innerHTML = `
+            <div class="label">${p.label}</div>
+            <div class="time">${pad(p.h)}:${pad(p.m)}</div>
+        `;
+        prayerBarEl.appendChild(div);
+    });
+    prayerItemEls = prayerBarEl.querySelectorAll('.prayer-item');
+}
+renderPrayerBar();
 
 // ------- Jeda sholat sunnah qobliyah: muncul otomatis 15 menit setelah azan,
 // lalu berbunyi alarm dan popup tertutup sendiri. Imsak & Terbit tidak memicu popup. -------
 const QOBLIYAH_LABELS = ['Subuh', 'Dzuhur', 'Ashar', 'Maghrib', 'Isya'];
-const QOBLIYAH_DEFS = PRAYER_DEFS.filter((p) => QOBLIYAH_LABELS.includes(p.label));
+let QOBLIYAH_DEFS = PRAYER_DEFS.filter((p) => QOBLIYAH_LABELS.includes(p.label));
 const QOBLIYAH_WINDOW_SEC = 17 * 60; // 17 menit
 
 const qobliyahOverlayEl = document.getElementById('qobliyah-overlay');
@@ -386,10 +408,43 @@ function tick() {
 tick();
 setInterval(tick, 1000);
 
-// Auto-refresh halaman secara berkala supaya perubahan dari admin (foto kegiatan baru,
-// jadwal sholat) otomatis muncul di layar TV tanpa refresh manual.
-const AUTO_REFRESH_MS = 1 * 60 * 1000; // 1 menit
-setTimeout(() => window.location.reload(), AUTO_REFRESH_MS);
+// ------- Sinkron data berkala TANPA reload halaman penuh, supaya tahan jaringan
+// masjid yang tidak stabil. Reload penuh butuh request HTTP baru untuk memuat
+// ulang seluruh halaman - kalau internet mati persis saat itu, browser akan
+// menimpa seluruh layar dengan halaman error "no internet" bawaan browser.
+// Fetch kecil ini jauh lebih aman: kalau gagal (offline), errornya ditangkap
+// dan dibiarkan - data lama yang sudah tampil tetap jalan terus, jam &
+// popup qobliyah tetap hidup karena murni dihitung dari jam perangkat. -------
+const REFRESH_URL = '{{ route('tv-nuris.data') }}';
+const REFRESH_INTERVAL_MS = 60 * 1000; // 1 menit
+
+async function refreshData() {
+    if (!navigator.onLine) return; // jangan buang-buang percobaan saat memang sedang offline
+
+    try {
+        const res = await fetch(REFRESH_URL, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+
+        if (data.prayers && data.prayers.length) {
+            PRAYER_DEFS = data.prayers.map((p) => ({ label: p.label, ...parseHM(p.time) }));
+            QOBLIYAH_DEFS = PRAYER_DEFS.filter((p) => QOBLIYAH_LABELS.includes(p.label));
+            renderPrayerBar();
+        }
+
+        if (data.slides && data.slides.length) {
+            SLIDES = data.slides;
+            renderSlideshow();
+        }
+    } catch (e) {
+        // Jaringan putus / fetch gagal: biarkan, data terakhir yang berhasil
+        // diambil tetap dipakai. Tidak ada yang blank.
+    }
+}
+
+setInterval(refreshData, REFRESH_INTERVAL_MS);
+// Begitu koneksi kembali, langsung sinkron tanpa nunggu interval berikutnya.
+window.addEventListener('online', refreshData);
 </script>
 </body>
 </html>

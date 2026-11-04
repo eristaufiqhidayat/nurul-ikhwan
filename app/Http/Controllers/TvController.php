@@ -10,6 +10,29 @@ class TvController extends Controller
 {
     public function index()
     {
+        [$prayers, $slides] = $this->loadData();
+
+        return view('tv', compact('prayers', 'slides'));
+    }
+
+    /**
+     * Endpoint JSON ringan dipakai layar TV untuk sinkron data berkala tanpa
+     * reload halaman penuh (lihat script di resources/views/tv.blade.php).
+     * Kalau fetch ini gagal (mis. internet masjid putus), browser cukup
+     * membiarkan data terakhir yang sudah berhasil diambil tetap tampil.
+     */
+    public function data()
+    {
+        [$prayers, $slides] = $this->loadData();
+
+        return response()->json([
+            'prayers' => $prayers,
+            'slides' => $slides,
+        ]);
+    }
+
+    private function loadData(): array
+    {
         $jadwal = JadwalSholat::where('tanggal', '<=', Carbon::today())
             ->orderByDesc('tanggal')
             ->first();
@@ -34,7 +57,7 @@ class TvController extends Controller
             ->values();
         $slides = $slides->isEmpty() ? null : $slides;
 
-        return view('tv', compact('prayers', 'slides'));
+        return [$prayers, $slides];
     }
 
     private function fmt($time): string
