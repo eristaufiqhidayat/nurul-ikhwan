@@ -284,7 +284,7 @@ renderPrayerBar();
 // lalu berbunyi alarm dan popup tertutup sendiri. Imsak & Terbit tidak memicu popup. -------
 const QOBLIYAH_LABELS = ['Subuh', 'Dzuhur', 'Ashar', 'Maghrib', 'Isya'];
 let QOBLIYAH_DEFS = PRAYER_DEFS.filter((p) => QOBLIYAH_LABELS.includes(p.label));
-const QOBLIYAH_WINDOW_SEC = 17 * 60; // 17 menit
+const QOBLIYAH_WINDOW_SEC = 12.8 * 60; // 12.8 menit = 768 detik
 
 const qobliyahOverlayEl = document.getElementById('qobliyah-overlay');
 const qobliyahLabelEl = document.getElementById('qobliyah-label');
