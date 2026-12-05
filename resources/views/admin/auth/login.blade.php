@@ -3,18 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login Admin &middot; Nurul Islam</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-mark.png') }}">
+<title>Login Admin &middot; Nurul Ikhwan</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
-        body { background:#1e2a3a; min-height:100vh; display:flex; align-items:center; }
+        body { background:#2F5220; min-height:100vh; display:flex; align-items:center; }
         .login-card { max-width:400px; margin:auto; }
+        .btn-primary { background:#548836; border-color:#548836; }
+        .btn-primary:hover, .btn-primary:focus { background:#3F6B29; border-color:#3F6B29; }
     </style>
 </head>
 <body>
     <div class="login-card w-100">
         <div class="card shadow border-0">
             <div class="card-body p-4">
-                <h4 class="text-center mb-1">Nuris Admin</h4>
+                <div class="text-center mb-3"><img src="{{ asset('images/logo-nurul-ikhwan.png') }}" alt="Logo Masjid Nurul Ikhwan" style="width:120px; height:120px; border-radius:16px;"></div>
+                <h4 class="text-center mb-1">Nurul Ikhwan Admin</h4>
                 <p class="text-center text-muted small mb-4">Masuk ke panel admin</p>
 
                 @if ($errors->any())

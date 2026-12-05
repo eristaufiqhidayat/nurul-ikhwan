@@ -3,16 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Admin') &middot; Nurul Islam</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-mark.png') }}">
+<title>@yield('title', 'Admin') &middot; Nurul Ikhwan</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     <style>
         body { background:#f4f6f9; }
-        .sidebar { min-height:100vh; background:#1e2a3a; width:250px; }
-        .sidebar a { color:#c7d0dc; display:block; padding:.55rem 1rem; text-decoration:none; font-size:.92rem; }
-        .sidebar a:hover, .sidebar a.active { background:#2d3f55; color:#fff; }
-        .sidebar .brand { color:#fff; font-weight:600; padding:1rem; border-bottom:1px solid #2d3f55; }
-        .sidebar .group-title { color:#7c8ba1; font-size:.72rem; text-transform:uppercase; padding:.8rem 1rem .2rem; letter-spacing:.05em; }
+        .sidebar { min-height:100vh; background:#2F5220; width:250px; }
+        .sidebar a { color:#DCE8D2; display:block; padding:.55rem 1rem; text-decoration:none; font-size:.92rem; }
+        .sidebar a:hover, .sidebar a.active { background:#3F6B29; color:#fff; }
+        .sidebar .brand { color:#fff; font-weight:600; padding:1rem; border-bottom:1px solid #3F6B29; }
+        .sidebar .group-title { color:#A9C29A; font-size:.72rem; text-transform:uppercase; padding:.8rem 1rem .2rem; letter-spacing:.05em; }
         .main-wrap { flex:1; min-width:0; }
         .topbar { background:#fff; border-bottom:1px solid #e3e6ea; padding:.6rem 1rem; }
         .content { padding:1.25rem; }
@@ -22,7 +23,7 @@
 <body>
 <div class="d-flex">
     <nav class="sidebar d-flex flex-column">
-        <div class="brand"><i class="bi bi-shield-lock"></i> Nuris Admin</div>
+        <div class="brand"><i class="bi bi-shield-lock"></i> Nurul Ikhwan Admin</div>
         <div class="flex-grow-1 overflow-auto">
             @php($isFullAdmin = strtolower(optional(Auth::guard('web')->user()->role)->name) === 'admin')
 
