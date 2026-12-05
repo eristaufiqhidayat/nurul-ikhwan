@@ -1,11 +1,11 @@
 {
-    "name": "nurulislam",
-    "short_name": "nurulislam",
+    "name": "nurulikhwan",
+    "short_name": "nurulikhwan",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "DKM Masjid Nurul Islam",
+    "description": "DKM Masjid Nurul Ikhwan",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

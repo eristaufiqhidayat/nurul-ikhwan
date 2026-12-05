@@ -47,7 +47,7 @@ class AuthService
             "Kode OTP Anda: {$otp}\nBerlaku 10 menit.",
             fn($m) =>
             $m->to($user->email)
-                ->subject('Verifikasi Email - Masjid Nurul Islam')
+                ->subject('Verifikasi Email - Masjid Nurul Ikhwan')
         );
 
         return $user;
@@ -72,7 +72,7 @@ class AuthService
             "Kode OTP Anda: {$otp}\nBerlaku 10 menit.",
             fn($m) =>
             $m->to($user->email)
-                ->subject('Resend OTP - Masjid Nurul Islam')
+                ->subject('Resend OTP - Masjid Nurul Ikhwan')
         );
 
         return $user;

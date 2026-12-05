@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Layar Informasi Masjid Nurul Islam</title>
+<link rel="icon" type="image/png" href="{{ asset('images/logo-mark.png') }}">
+<title>Layar Informasi Masjid Nurul Ikhwan</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap">
 <style>
-    :root { --accent: #D8B04A; }
+    :root { --accent: #F4A62A; }
     * { box-sizing: border-box; }
     html, body {
         margin: 0; padding: 0; width: 100%; height: 100%;
-        background: #0A3627; overflow: hidden;
+        background: #2F5220; overflow: hidden;
         font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
         color: #F4F0E3;
     }
@@ -19,7 +20,7 @@
         box-sizing: border-box;
         position: relative;
         overflow: hidden;
-        background: linear-gradient(160deg, #0A3627 0%, #0F4A34 55%, #0A3627 100%);
+        background: linear-gradient(160deg, #2F5220 0%, #3F6B29 55%, #2F5220 100%);
         display: flex;
         flex-direction: column;
     }
@@ -46,7 +47,7 @@
     .brand-badge {
         height: 52px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .brand-badge img { height: 100%; width: auto; display: block; }
+    .brand-badge img { height: 100%; width: auto; display: block; background: #FAF9F5; padding: 5px 7px; border-radius: 10px; }
     .bismillah { font-family: 'Amiri', serif; font-size: 14px; color: var(--accent); margin-bottom: 1px; }
     .brand h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 0.5px; line-height: 1.15; }
     .brand .sub { font-size: 12px; font-weight: 500; color: rgba(244,240,227,0.7); letter-spacing: 0.5px; }
@@ -61,7 +62,7 @@
         padding: 20px 4vw 0 4vw; position: relative; z-index: 1; min-height: 0;
     }
 
-    .slideshow { flex-grow: 1; min-height: 0; width: 100%; position: relative; border-radius: 20px; overflow: hidden; background: #09291D; }
+    .slideshow { flex-grow: 1; min-height: 0; width: 100%; position: relative; border-radius: 20px; overflow: hidden; background: #223D17; }
     .slide {
         position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
         justify-content: center; gap: 16px; opacity: 0; transition: opacity 1s ease;
@@ -74,25 +75,25 @@
 
     .prayer-bar {
         position: relative; z-index: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
-        background: rgba(5,26,18,0.55); border-top: 1px solid rgba(244,240,227,0.15);
+        background: rgba(22,40,14,0.55); border-top: 1px solid rgba(244,240,227,0.15);
     }
     .prayer-item { padding: 10px 8px; text-align: center; background: transparent; transition: background 0.3s; }
     .prayer-item.active { background: var(--accent); }
     .prayer-item .label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: rgba(244,240,227,0.6); }
-    .prayer-item.active .label { color: rgba(10,54,39,0.75); }
+    .prayer-item.active .label { color: rgba(47,82,32,0.75); }
     .prayer-item .time { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; color: #F4F0E3; margin-top: 3px; }
-    .prayer-item.active .time { color: #0A3627; }
+    .prayer-item.active .time { color: #2F5220; }
 
     /* Popup jeda sholat sunnah qobliyah: muncul otomatis setelah azan */
     .qobliyah-overlay {
         display: none;
         position: absolute; inset: 0; z-index: 50;
-        background: rgba(5,18,13,0.88);
+        background: rgba(16,28,10,0.88);
         align-items: center; justify-content: center;
     }
     .qobliyah-overlay.visible { display: flex; }
     .qobliyah-card {
-        background: linear-gradient(160deg, #0F4A34, #0A3627);
+        background: linear-gradient(160deg, #3F6B29, #2F5220);
         border: 1px solid rgba(244,240,227,0.2); border-radius: 28px;
         padding: 56px 72px; display: flex; flex-direction: column; align-items: center; gap: 18px;
         box-shadow: 0 30px 80px rgba(0,0,0,0.5);
@@ -116,12 +117,12 @@
     <div class="header">
         <div class="brand">
             <div class="brand-badge">
-                <img src="{{ asset('images/logo-mni.png') }}" alt="Logo Masjid Nurul Islam">
+                <img src="{{ asset('images/logo-mark.png') }}" alt="Logo Masjid Nurul Ikhwan">
             </div>
             <div>
                 <div class="bismillah">بسم الله الرحمن الرحيم</div>
-                <h1>MASJID NURUL ISLAM</h1>
-                <div class="sub">Dewan Kemakmuran Masjid &middot; Pondok Kopi</div>
+                <h1>MASJID NURUL IKHWAN 018</h1>
+                <div class="sub">Dewan Kemakmuran Masjid &middot; Grand Puri Laras</div>
             </div>
         </div>
         <div class="next-azan">
@@ -184,13 +185,12 @@ let PRAYER_DEFS = DB_PRAYERS
 
 const DB_SLIDES = @json($slides ?? null);
 
-// Kalau belum ada foto di Galeri Kegiatan (admin), pakai placeholder bergradasi.
+// Kalau belum ada foto di Galeri Kegiatan (admin), pakai foto-foto masjid.
 const FALLBACK_SLIDES = [
-    { caption: 'Kegiatan Pengajian Rutin', bg: 'linear-gradient(135deg, #1C5F45, #0A3627)' },
-    { caption: 'Sholat Jumat Berjamaah', bg: 'linear-gradient(135deg, #2A4A6B, #0A3627)' },
-    { caption: 'Santunan Yatim & Dhuafa', bg: 'linear-gradient(135deg, #6B4A2A, #0A3627)' },
-    { caption: 'Renovasi Serambi Masjid', bg: 'linear-gradient(135deg, #3E2A6B, #0A3627)' },
-    { caption: 'Pembagian Zakat Fitrah', bg: 'linear-gradient(135deg, #2A6B52, #0A3627)' },
+    { caption: 'Masjid Nurul Ikhwan 018 Grand Puri Laras', image: '{{ asset('images/masjid/masjid-1.jpg') }}' },
+    { caption: 'Masjid Nurul Ikhwan 018 Grand Puri Laras', image: '{{ asset('images/masjid/masjid-3.jpg') }}' },
+    { caption: 'Masjid Nurul Ikhwan 018 Grand Puri Laras', image: '{{ asset('images/masjid/masjid-4.jpg') }}' },
+    { caption: 'Masjid Nurul Ikhwan 018 Grand Puri Laras', image: '{{ asset('images/masjid/masjid-5.jpg') }}' },
 ];
 
 let SLIDES = (DB_SLIDES && DB_SLIDES.length) ? DB_SLIDES : FALLBACK_SLIDES;
@@ -222,7 +222,7 @@ function renderSlideshow() {
 
         if (s.image) {
             // Foto asli dari Galeri Kegiatan - full image
-            div.style.backgroundColor = '#09291D';
+            div.style.backgroundColor = '#223D17';
             div.style.backgroundImage = `url('${s.image}')`;
             div.style.backgroundSize = 'contain';
             div.style.backgroundPosition = 'center';
