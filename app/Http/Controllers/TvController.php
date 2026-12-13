@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\GaleriKegiatan;
 use App\Models\JadwalSholat;
 use App\Models\PengaturanQobliyah;
+use App\Models\PengaturanWaktuSholat;
 use Illuminate\Support\Carbon;
 
 class TvController extends Controller
@@ -36,19 +37,7 @@ class TvController extends Controller
 
     private function loadData(): array
     {
-        $jadwal = JadwalSholat::where('tanggal', '<=', Carbon::today())
-            ->orderByDesc('tanggal')
-            ->first();
-
-        $prayers = $jadwal ? [
-            ['label' => 'Imsak', 'time' => $this->fmt($jadwal->imsak)],
-            ['label' => 'Subuh', 'time' => $this->fmt($jadwal->subuh)],
-            ['label' => 'Terbit', 'time' => $this->fmt($jadwal->terbit)],
-            ['label' => 'Dzuhur', 'time' => $this->fmt($jadwal->dzuhur)],
-            ['label' => 'Ashar', 'time' => $this->fmt($jadwal->ashar)],
-            ['label' => 'Maghrib', 'time' => $this->fmt($jadwal->maghrib)],
-            ['label' => 'Isya', 'time' => $this->fmt($jadwal->isya)],
-        ] : null;
+        $prayers = $this->jadwalHariIni();
 
         $slides = GaleriKegiatan::where('aktif', true)
             ->orderBy('urutan')->orderByDesc('id')
@@ -61,6 +50,43 @@ class TvController extends Controller
         $slides = $slides->isEmpty() ? null : $slides;
 
         return [$prayers, $slides];
+    }
+
+    /**
+     * Jadwal sholat hari ini (tanggal menurut zona waktu lokasi masjid):
+     *  1. kalau ada data manual di menu Jadwal Sholat untuk tanggal ini -> pakai itu
+     *  2. selain itu dihitung otomatis dari koordinat di menu Lokasi & Waktu Sholat
+     */
+    private function jadwalHariIni(): ?array
+    {
+        $pengaturan = PengaturanWaktuSholat::aktifAman();
+        $hariIni = $pengaturan->hariIni();
+
+        $manual = JadwalSholat::whereDate('tanggal', $hariIni->toDateString())->first();
+        if ($manual) {
+            return [
+                ['label' => 'Imsak', 'time' => $this->fmt($manual->imsak)],
+                ['label' => 'Subuh', 'time' => $this->fmt($manual->subuh)],
+                ['label' => 'Terbit', 'time' => $this->fmt($manual->terbit)],
+                ['label' => 'Dzuhur', 'time' => $this->fmt($manual->dzuhur)],
+                ['label' => 'Ashar', 'time' => $this->fmt($manual->ashar)],
+                ['label' => 'Maghrib', 'time' => $this->fmt($manual->maghrib)],
+                ['label' => 'Isya', 'time' => $this->fmt($manual->isya)],
+            ];
+        }
+
+        try {
+            $prayers = [];
+            foreach ($pengaturan->hitung($hariIni) as $label => $time) {
+                $prayers[] = ['label' => $label, 'time' => $time];
+            }
+
+            return $prayers;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return null; // layar TV memakai jadwal contoh bawaannya
+        }
     }
 
     private function fmt($time): string

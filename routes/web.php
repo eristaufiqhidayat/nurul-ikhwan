@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\CartController;
 use App\Http\Controllers\Admin\TabunganQurbanController;
 use App\Http\Controllers\Admin\PengaturanQobliyahController;
+use App\Http\Controllers\Admin\PengaturanWaktuSholatController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\MenuController;
 use App\Http\Controllers\Admin\MenuRoleController;
@@ -71,6 +72,8 @@ Route::prefix('admin')->name('admin.')->middleware('admin.auth')->group(function
     Route::resource('galeri-kegiatan', GaleriKegiatanController::class);
     Route::get('pengaturan-qobliyah', [PengaturanQobliyahController::class, 'edit'])->name('pengaturan-qobliyah.edit');
     Route::put('pengaturan-qobliyah', [PengaturanQobliyahController::class, 'update'])->name('pengaturan-qobliyah.update');
+    Route::get('pengaturan-waktu-sholat', [PengaturanWaktuSholatController::class, 'edit'])->name('pengaturan-waktu-sholat.edit');
+    Route::put('pengaturan-waktu-sholat', [PengaturanWaktuSholatController::class, 'update'])->name('pengaturan-waktu-sholat.update');
 
     // Semua modul di bawah ini HANYA untuk role "admin" (role "tv" ditolak 403)
     Route::middleware('admin.only')->group(function () {
