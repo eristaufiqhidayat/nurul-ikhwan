@@ -88,7 +88,7 @@ class TvController extends Controller
             return [
                 ['label' => 'Imsak', 'time' => $this->fmt($manual->imsak)],
                 ['label' => 'Subuh', 'time' => $this->fmt($manual->subuh)],
-                ['label' => 'Terbit', 'time' => $this->fmt($manual->terbit)],
+                ['label' => 'Suruk', 'time' => $this->fmt($manual->terbit)],
                 ['label' => 'Dzuhur', 'time' => $this->fmt($manual->dzuhur)],
                 ['label' => 'Ashar', 'time' => $this->fmt($manual->ashar)],
                 ['label' => 'Maghrib', 'time' => $this->fmt($manual->maghrib)],

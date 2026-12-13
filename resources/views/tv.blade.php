@@ -192,7 +192,7 @@ let PRAYER_DEFS = DB_PRAYERS
     : [
         { label: 'Imsak', h: 3, m: 58 },
         { label: 'Subuh', h: 4, m: 8 },
-        { label: 'Terbit', h: 5, m: 23 },
+        { label: 'Suruk', h: 5, m: 23 },
         { label: 'Dzuhur', h: 11, m: 40 },
         { label: 'Ashar', h: 14, m: 55 },
         { label: 'Maghrib', h: 17, m: 49 },
@@ -316,7 +316,7 @@ renderPrayerBar();
 
 // ------- Jeda sholat sunnah qobliyah: muncul otomatis setelah azan selama durasi
 // yang diatur per waktu sholat di admin (Layar TV > Hitung Mundur Qobliyah),
-// lalu berbunyi alarm dan popup tertutup sendiri. Imsak & Terbit tidak memicu popup. -------
+// lalu berbunyi alarm dan popup tertutup sendiri. Imsak & Suruk tidak memicu popup. -------
 const QOBLIYAH_LABELS = ['Subuh', 'Dzuhur', 'Ashar', 'Maghrib', 'Isya'];
 let QOBLIYAH_DEFS = PRAYER_DEFS.filter((p) => QOBLIYAH_LABELS.includes(p.label));
 const QOBLIYAH_DEFAULT_SEC = 12.8 * 60; // dipakai kalau server belum mengirim pengaturan
@@ -421,8 +421,8 @@ function tickNextAzan(now, todayTimes) {
     const mm = Math.floor((diffSec % 3600) / 60);
     const ss = diffSec % 60;
 
-    // Terbit bukan azan (waktu syuruk/matahari terbit), jadi label-nya beda dari yang lain.
-    nextAzanLabelEl.textContent = nextLabel === 'Terbit' ? 'Menuju Waktu Suruk' : ('Menuju Azan ' + nextLabel);
+    // Suruk bukan azan (waktu syuruk/matahari terbit), jadi label-nya beda dari yang lain.
+    nextAzanLabelEl.textContent = nextLabel === 'Suruk' ? 'Menuju Waktu Suruk' : ('Menuju Azan ' + nextLabel);
     nextAzanCountdownEl.textContent = `${pad(hh)}:${pad(mm)}:${pad(ss)}`;
 }
 
