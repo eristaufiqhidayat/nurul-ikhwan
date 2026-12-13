@@ -11,7 +11,7 @@ use Illuminate\Support\Carbon;
  */
 class PengaturanWaktuSholat extends Model
 {
-    public const WAKTU = ['imsak' => 'Imsak', 'subuh' => 'Subuh', 'terbit' => 'Terbit', 'dzuhur' => 'Dzuhur', 'ashar' => 'Ashar', 'maghrib' => 'Maghrib', 'isya' => 'Isya'];
+    public const WAKTU = ['imsak' => 'Imsak', 'subuh' => 'Subuh', 'terbit' => 'Suruk', 'dzuhur' => 'Dzuhur', 'ashar' => 'Ashar', 'maghrib' => 'Maghrib', 'isya' => 'Isya'];
 
     public const BAWAAN = [
         'nama_lokasi' => 'Ciputat Timur, Tangerang Selatan',

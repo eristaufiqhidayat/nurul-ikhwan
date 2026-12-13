@@ -26,7 +26,7 @@ class WaktuSholatCalculator
         'koreksi' => [],          // koreksi manual per waktu (menit), mis. ['Dzuhur' => 1]
     ];
 
-    public const URUTAN = ['Imsak', 'Subuh', 'Terbit', 'Dzuhur', 'Ashar', 'Maghrib', 'Isya'];
+    public const URUTAN = ['Imsak', 'Subuh', 'Suruk', 'Dzuhur', 'Ashar', 'Maghrib', 'Isya'];
 
     private float $lat;
     private float $lng;
@@ -55,7 +55,7 @@ class WaktuSholatCalculator
         $ihtiyat = (float) $this->opsi['ihtiyat_menit'] / 60;
         $hasil = [
             'Subuh' => $jam['subuh'] + $ihtiyat,
-            'Terbit' => $jam['terbit'] - $ihtiyat,
+            'Suruk' => $jam['terbit'] - $ihtiyat,
             'Dzuhur' => $jam['dzuhur'] + $ihtiyat,
             'Ashar' => $jam['ashar'] + $ihtiyat,
             'Maghrib' => $jam['maghrib'] + $ihtiyat,
@@ -67,8 +67,8 @@ class WaktuSholatCalculator
         $out = [];
         foreach (self::URUTAN as $nama) {
             $h = $hasil[$nama] + ((float) ($koreksi[$nama] ?? 0)) / 60;
-            // Terbit dibulatkan ke bawah, waktu lain ke atas (kebiasaan Kemenag: lebih aman)
-            $out[$nama] = $this->formatJam($h, $nama === 'Terbit' ? 'bawah' : 'atas');
+            // Suruk (terbit) dibulatkan ke bawah, waktu lain ke atas (kebiasaan Kemenag: lebih aman)
+            $out[$nama] = $this->formatJam($h, $nama === 'Suruk' ? 'bawah' : 'atas');
         }
 
         return $out;

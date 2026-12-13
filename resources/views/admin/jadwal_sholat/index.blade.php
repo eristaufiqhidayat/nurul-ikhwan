@@ -11,7 +11,7 @@
     </div>
     <div class="table-responsive">
         <table class="table table-sm table-hover align-middle">
-            <thead><tr><th>Tanggal</th><th>Imsak</th><th>Subuh</th><th>Terbit</th><th>Dzuhur</th><th>Ashar</th><th>Maghrib</th><th>Isya</th><th style="width:110px">Aksi</th></tr></thead>
+            <thead><tr><th>Tanggal</th><th>Imsak</th><th>Subuh</th><th>Suruk</th><th>Dzuhur</th><th>Ashar</th><th>Maghrib</th><th>Isya</th><th style="width:110px">Aksi</th></tr></thead>
             <tbody>
             @forelse ($jadwals as $j)
                 <tr>
