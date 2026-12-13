@@ -52,6 +52,7 @@
             @endif
 
             <div class="group-title">Layar TV</div>
+            <a href="{{ route('admin.pengaturan-waktu-sholat.edit') }}" class="{{ request()->routeIs('admin.pengaturan-waktu-sholat.*') ? 'active' : '' }}"><i class="bi bi-geo-alt"></i> Lokasi &amp; Waktu Sholat</a>
             <a href="{{ route('admin.jadwal-sholat.index') }}" class="{{ request()->routeIs('admin.jadwal-sholat.*') ? 'active' : '' }}"><i class="bi bi-clock-history"></i> Jadwal Sholat</a>
             <a href="{{ route('admin.keuangan-masjid.index') }}" class="{{ request()->routeIs('admin.keuangan-masjid.*') ? 'active' : '' }}"><i class="bi bi-wallet2"></i> Laporan Keuangan</a>
             <a href="{{ route('admin.galeri-kegiatan.index') }}" class="{{ request()->routeIs('admin.galeri-kegiatan.*') ? 'active' : '' }}"><i class="bi bi-images"></i> Galeri Kegiatan</a>

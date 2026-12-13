@@ -1,6 +1,10 @@
 @extends('admin.layout')
 @section('title', 'Jadwal Sholat')
 @section('content')
+<div class="alert alert-info small">
+    Waktu sholat di layar TV dihitung otomatis dari <a href="{{ route('admin.pengaturan-waktu-sholat.edit') }}">Lokasi &amp; Waktu Sholat</a>.
+    Isi jadwal di sini hanya untuk tanggal yang ingin diatur manual; tanggal itu akan memakai data manual.
+</div>
 <div class="card"><div class="card-body">
     <div class="d-flex justify-content-end mb-3">
         <a href="{{ route('admin.jadwal-sholat.create') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Tambah Jadwal</a>
