@@ -461,6 +461,10 @@ setInterval(tick, 1000);
 // dan dibiarkan - data lama yang sudah tampil tetap jalan terus, jam &
 // popup qobliyah tetap hidup karena murni dihitung dari jam perangkat. -------
 const REFRESH_URL = '{{ route('tv-nuris.data') }}';
+// Versi kode halaman saat dimuat. Kalau server melapor versi lain (habis deploy),
+// halaman memuat ulang dirinya sendiri - hanya setelah fetch berhasil, jadi server
+// pasti sedang bisa dijangkau dan tidak berisiko jatuh ke halaman "no internet".
+const PAGE_VERSION = @json($version ?? null);
 const REFRESH_INTERVAL_MS = 60 * 1000; // 1 menit
 
 // Indikator koneksi di samping jam: hijau = server bisa dihubungi, merah = offline.
@@ -475,25 +479,39 @@ function setNetStatus(online) {
 setNetStatus(navigator.onLine);
 
 async function refreshData() {
-    if (!navigator.onLine) { setNetStatus(false); return; } // jangan buang-buang percobaan saat memang sedang offline
-
+    // Sengaja TIDAK dicek navigator.onLine dulu: di sebagian browser TV nilainya
+    // salah (selalu false), sehingga sinkron tidak pernah jalan dan jadwal baru
+    // tidak pernah masuk. Langsung coba fetch saja; kalau gagal ditangkap di bawah.
     try {
-        const res = await fetch(REFRESH_URL, { cache: 'no-store' });
+        // Parameter _ = anti-cache untuk browser TV lama yang mengabaikan cache:'no-store'.
+        const sep = REFRESH_URL.indexOf('?') === -1 ? '?' : '&';
+        const res = await fetch(REFRESH_URL + sep + '_=' + Date.now(), { cache: 'no-store' });
         if (!res.ok) { setNetStatus(false); return; }
         const data = await res.json();
         setNetStatus(true);
 
+        if (PAGE_VERSION && data.version && data.version !== PAGE_VERSION) {
+            window.location.reload();
+            return;
+        }
+
         if (data.prayers && data.prayers.length) {
-            PRAYER_DEFS = data.prayers.map((p) => ({ label: p.label, ...parseHM(p.time) }));
-            QOBLIYAH_DEFS = PRAYER_DEFS.filter((p) => QOBLIYAH_LABELS.includes(p.label));
-            renderPrayerBar();
+            const newDefs = data.prayers.map((p) => ({ label: p.label, ...parseHM(p.time) }));
+            if (JSON.stringify(newDefs) !== JSON.stringify(PRAYER_DEFS)) {
+                PRAYER_DEFS = newDefs;
+                QOBLIYAH_DEFS = PRAYER_DEFS.filter((p) => QOBLIYAH_LABELS.includes(p.label));
+                renderPrayerBar();
+                tick(); // langsung tampilkan highlight & hitung mundur yang baru
+            }
         }
 
         if (data.qobliyah && typeof data.qobliyah === 'object') {
             QOBLIYAH_SEC = data.qobliyah;
         }
 
-        if (data.slides && data.slides.length) {
+        // Render ulang slideshow hanya kalau isinya berubah, supaya tidak
+        // balik ke slide pertama tiap menit.
+        if (data.slides && data.slides.length && JSON.stringify(data.slides) !== JSON.stringify(SLIDES)) {
             SLIDES = data.slides;
             renderSlideshow();
         }
@@ -505,6 +523,10 @@ async function refreshData() {
 }
 
 setInterval(refreshData, REFRESH_INTERVAL_MS);
+// Sinkron sekali sesaat setelah halaman tampil (jangan tunggu 1 menit penuh).
+setTimeout(refreshData, 5000);
+// Browser TV yang sempat "tidur"/layar mati: sinkron lagi begitu tampil kembali.
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshData(); });
 // Begitu koneksi kembali, langsung sinkron tanpa nunggu interval berikutnya
 // (indikator baru hijau setelah server benar-benar menjawab).
 window.addEventListener('online', refreshData);

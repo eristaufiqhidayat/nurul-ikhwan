@@ -15,7 +15,23 @@ class TvController extends Controller
         [$prayers, $slides] = $this->loadData();
         $qobliyah = PengaturanQobliyah::detikPerWaktu();
 
-        return view('tv', compact('prayers', 'slides', 'qobliyah'));
+        $version = self::versiHalaman();
+
+        return response()
+            ->view('tv', compact('prayers', 'slides', 'qobliyah', 'version'))
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+    }
+
+    /**
+     * Penanda versi kode layar TV. Berubah setiap kali tv.blade.php / controller ini
+     * di-deploy ulang, supaya layar TV yang sudah terbuka berhari-hari tahu kalau
+     * kodenya usang dan memuat ulang halamannya sendiri (lihat refreshData()).
+     */
+    private static function versiHalaman(): string
+    {
+        $files = [resource_path('views/tv.blade.php'), __FILE__];
+
+        return substr(md5(implode('|', array_map(fn ($f) => @filemtime($f) . ':' . @filesize($f), $files))), 0, 12);
     }
 
     /**
@@ -28,11 +44,16 @@ class TvController extends Controller
     {
         [$prayers, $slides] = $this->loadData();
 
+        // no-store: sebagian browser TV lama mengabaikan opsi fetch `cache: 'no-store'`
+        // dan menyajikan JSON lama dari cache-nya sendiri -> jadwal tidak pernah berubah.
         return response()->json([
             'prayers' => $prayers,
             'slides' => $slides,
             'qobliyah' => PengaturanQobliyah::detikPerWaktu(),
-        ]);
+            'version' => self::versiHalaman(),
+        ])->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+          ->header('Pragma', 'no-cache')
+          ->header('Expires', '0');
     }
 
     private function loadData(): array
