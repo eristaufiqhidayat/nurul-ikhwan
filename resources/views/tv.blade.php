@@ -64,8 +64,8 @@
     .net-status.offline .net-dot { background: #E74C3C; box-shadow: 0 0 10px #E74C3C; animation: net-blink 0.8s steps(1, end) infinite; }
     @keyframes net-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
     @keyframes net-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.1; } }
-    .clock .hijri { font-size: 13px; font-weight: 600; color: var(--accent); margin-top: 3px; }
-    .clock .date { font-size: 13px; font-weight: 500; color: rgba(244,240,227,0.75); margin-top: 1px; }
+    .clock .hijri { font-size: 26px; font-weight: 700; color: var(--accent); margin-top: 6px; line-height: 1.2; }
+    .clock .date { font-size: 22px; font-weight: 500; color: rgba(244,240,227,0.85); margin-top: 2px; line-height: 1.2; }
 
     .divider { position: relative; z-index: 1; border-top: 1px solid rgba(244,240,227,0.25); margin: 0 4vw; }
 
