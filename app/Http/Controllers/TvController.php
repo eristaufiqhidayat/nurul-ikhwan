@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\GaleriKegiatan;
 use App\Models\JadwalSholat;
+use App\Models\PengaturanQobliyah;
 use Illuminate\Support\Carbon;
 
 class TvController extends Controller
@@ -11,8 +12,9 @@ class TvController extends Controller
     public function index()
     {
         [$prayers, $slides] = $this->loadData();
+        $qobliyah = PengaturanQobliyah::detikPerWaktu();
 
-        return view('tv', compact('prayers', 'slides'));
+        return view('tv', compact('prayers', 'slides', 'qobliyah'));
     }
 
     /**
@@ -28,6 +30,7 @@ class TvController extends Controller
         return response()->json([
             'prayers' => $prayers,
             'slides' => $slides,
+            'qobliyah' => PengaturanQobliyah::detikPerWaktu(),
         ]);
     }
 

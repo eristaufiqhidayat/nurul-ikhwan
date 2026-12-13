@@ -155,7 +155,7 @@
             </svg>
             <div class="label" id="qobliyah-label">Waktu Sholat</div>
             <div class="sub">Jeda untuk sholat sunnah qobliyah</div>
-            <div class="countdown" id="qobliyah-countdown">17:00</div>
+            <div class="countdown" id="qobliyah-countdown">--:--</div>
             <div class="note">Iqamah dikumandangkan setelah hitungan selesai</div>
         </div>
     </div>
@@ -300,11 +300,19 @@ function renderPrayerBar() {
 }
 renderPrayerBar();
 
-// ------- Jeda sholat sunnah qobliyah: muncul otomatis 15 menit setelah azan,
+// ------- Jeda sholat sunnah qobliyah: muncul otomatis setelah azan selama durasi
+// yang diatur per waktu sholat di admin (Layar TV > Hitung Mundur Qobliyah),
 // lalu berbunyi alarm dan popup tertutup sendiri. Imsak & Terbit tidak memicu popup. -------
 const QOBLIYAH_LABELS = ['Subuh', 'Dzuhur', 'Ashar', 'Maghrib', 'Isya'];
 let QOBLIYAH_DEFS = PRAYER_DEFS.filter((p) => QOBLIYAH_LABELS.includes(p.label));
-const QOBLIYAH_WINDOW_SEC = 12.8 * 60; // 12.8 menit = 768 detik
+const QOBLIYAH_DEFAULT_SEC = 12.8 * 60; // dipakai kalau server belum mengirim pengaturan
+// Durasi (detik) per waktu sholat dari server, mis. { Subuh: 768, ... }. 0 = popup dimatikan.
+let QOBLIYAH_SEC = @json($qobliyah ?? (object) []);
+
+function qobliyahWindowSec(label) {
+    const v = QOBLIYAH_SEC ? QOBLIYAH_SEC[label] : undefined;
+    return (typeof v === 'number' && v >= 0) ? v : QOBLIYAH_DEFAULT_SEC;
+}
 
 const qobliyahOverlayEl = document.getElementById('qobliyah-overlay');
 const qobliyahLabelEl = document.getElementById('qobliyah-label');
@@ -318,10 +326,12 @@ function findActiveQobliyah(now) {
         // Jumat: slot waktu "Dzuhur" dipakai untuk sholat Jumat (azan -> khutbah, bukan jeda
         // sholat sunnah qobliyah), jadi popup tidak ditampilkan untuk slot ini di hari Jumat.
         if (isJumat && p.label === 'Dzuhur') continue;
+        const windowSec = qobliyahWindowSec(p.label);
+        if (windowSec <= 0) continue;
         const azan = new Date(now.getFullYear(), now.getMonth(), now.getDate(), p.h, p.m, 0);
         const elapsedSec = (now.getTime() - azan.getTime()) / 1000;
-        if (elapsedSec >= 0 && elapsedSec < QOBLIYAH_WINDOW_SEC) {
-            return { label: p.label, azanMs: azan.getTime() };
+        if (elapsedSec >= 0 && elapsedSec < windowSec) {
+            return { label: p.label, azanMs: azan.getTime(), windowSec };
         }
     }
     return null;
@@ -360,7 +370,7 @@ function tickQobliyah(now) {
         qobliyahAzanMs = active.azanMs;
         qobliyahLabelEl.textContent = 'Waktu Sholat ' + active.label;
 
-        const secLeft = Math.max(0, Math.round(QOBLIYAH_WINDOW_SEC - (now.getTime() - active.azanMs) / 1000));
+        const secLeft = Math.max(0, Math.round(active.windowSec - (now.getTime() - active.azanMs) / 1000));
         qobliyahCountdownEl.textContent = `${pad(Math.floor(secLeft / 60))}:${pad(secLeft % 60)}`;
 
         qobliyahOverlayEl.classList.add('visible');
@@ -451,6 +461,10 @@ async function refreshData() {
             PRAYER_DEFS = data.prayers.map((p) => ({ label: p.label, ...parseHM(p.time) }));
             QOBLIYAH_DEFS = PRAYER_DEFS.filter((p) => QOBLIYAH_LABELS.includes(p.label));
             renderPrayerBar();
+        }
+
+        if (data.qobliyah && typeof data.qobliyah === 'object') {
+            QOBLIYAH_SEC = data.qobliyah;
         }
 
         if (data.slides && data.slides.length) {
