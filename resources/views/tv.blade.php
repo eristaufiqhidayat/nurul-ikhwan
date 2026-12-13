@@ -54,6 +54,7 @@
     .clock { flex: 1; text-align: right; }
     .clock .time { font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
     .clock .date { font-size: 13px; font-weight: 500; color: rgba(244,240,227,0.75); margin-top: 3px; }
+    .clock .hijri { font-size: 13px; font-weight: 600; color: var(--accent); margin-top: 1px; }
 
     .divider { position: relative; z-index: 1; border-top: 1px solid rgba(244,240,227,0.25); margin: 0 4vw; }
 
@@ -75,14 +76,14 @@
 
     .prayer-bar {
         position: relative; z-index: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
-        background: rgba(22,40,14,0.55); border-top: 1px solid rgba(244,240,227,0.15);
+        background: rgba(12,22,8,0.88); border-top: 1px solid rgba(244,240,227,0.12);
     }
     .prayer-item { padding: 10px 8px; text-align: center; background: transparent; transition: background 0.3s; }
-    .prayer-item.active { background: var(--accent); }
+    .prayer-item.active { background: #1E5AA8; box-shadow: inset 0 3px 0 #5B9BEA; }
     .prayer-item .label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: rgba(244,240,227,0.6); }
-    .prayer-item.active .label { color: rgba(47,82,32,0.75); }
+    .prayer-item.active .label { color: rgba(255,255,255,0.85); }
     .prayer-item .time { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; color: #F4F0E3; margin-top: 3px; }
-    .prayer-item.active .time { color: #2F5220; }
+    .prayer-item.active .time { color: #FFFFFF; }
 
     /* Popup jeda sholat sunnah qobliyah: muncul otomatis setelah azan */
     .qobliyah-overlay {
@@ -132,6 +133,7 @@
         <div class="clock">
             <div class="time" id="clock-time">--:--:--</div>
             <div class="date" id="clock-date">-</div>
+            <div class="hijri" id="clock-hijri"></div>
         </div>
     </div>
 
@@ -197,6 +199,24 @@ let SLIDES = (DB_SLIDES && DB_SLIDES.length) ? DB_SLIDES : FALLBACK_SLIDES;
 
 const DAYS = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu'];
 const MONTHS = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const HIJRI_MONTHS = ['Muharram', 'Safar', "Rabi'ul Awal", "Rabi'ul Akhir", 'Jumadil Awal', 'Jumadil Akhir', 'Rajab', "Sya'ban", 'Ramadhan', 'Syawal', "Dzulqa'dah", 'Dzulhijjah'];
+
+// Tanggal Hijriyah (kalender Umm al-Qura) dari Intl bawaan browser.
+// Kalau browser TV tidak mendukung kalender islam, baris ini dikosongkan saja.
+let hijriFormatter = null;
+try {
+    hijriFormatter = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric' });
+    if (hijriFormatter.resolvedOptions().calendar.indexOf('islamic') !== 0) hijriFormatter = null;
+} catch (e) { hijriFormatter = null; }
+
+function hijriDate(d) {
+    if (!hijriFormatter) return '';
+    const parts = {};
+    hijriFormatter.formatToParts(d).forEach((p) => { parts[p.type] = p.value; });
+    const month = HIJRI_MONTHS[parseInt(parts.month, 10) - 1];
+    if (!month) return '';
+    return `${parseInt(parts.day, 10)} ${month} ${parseInt(parts.year, 10)} H`;
+}
 
 function pad(n) { return String(n).padStart(2, '0'); }
 
@@ -390,6 +410,7 @@ function tick() {
         `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
     document.getElementById('clock-date').textContent =
         `${DAYS[now.getDay()]}, ${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
+    document.getElementById('clock-hijri').textContent = hijriDate(now);
 
     const todayTimes = PRAYER_DEFS.map((p) => ({
         ...p,
