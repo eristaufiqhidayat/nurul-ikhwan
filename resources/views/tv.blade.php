@@ -52,7 +52,18 @@
     .brand h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 0.5px; line-height: 1.15; }
     .brand .sub { font-size: 12px; font-weight: 500; color: rgba(244,240,227,0.7); letter-spacing: 0.5px; }
     .clock { flex: 1; text-align: right; }
+    .clock .time-row { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
     .clock .time { font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+
+    /* Indikator koneksi: hijau berdenyut pelan = online, merah berkedip cepat = offline */
+    .net-status { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+    .net-status .net-dot { width: 12px; height: 12px; border-radius: 999px; }
+    .net-status.online { color: #6FE08A; }
+    .net-status.online .net-dot { background: #2ECC71; box-shadow: 0 0 8px #2ECC71; animation: net-pulse 2s ease-in-out infinite; }
+    .net-status.offline { color: #FF7A7A; }
+    .net-status.offline .net-dot { background: #E74C3C; box-shadow: 0 0 10px #E74C3C; animation: net-blink 0.8s steps(1, end) infinite; }
+    @keyframes net-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    @keyframes net-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.1; } }
     .clock .date { font-size: 13px; font-weight: 500; color: rgba(244,240,227,0.75); margin-top: 3px; }
     .clock .hijri { font-size: 13px; font-weight: 600; color: var(--accent); margin-top: 1px; }
 
@@ -131,7 +142,10 @@
             <span class="countdown" id="next-azan-countdown">--:--:--</span>
         </div>
         <div class="clock">
-            <div class="time" id="clock-time">--:--:--</div>
+            <div class="time-row">
+                <span class="net-status online" id="net-status" title="Status koneksi"><span class="net-dot"></span><span id="net-status-text">Online</span></span>
+                <div class="time" id="clock-time">--:--:--</div>
+            </div>
             <div class="date" id="clock-date">-</div>
             <div class="hijri" id="clock-hijri"></div>
         </div>
@@ -449,13 +463,25 @@ setInterval(tick, 1000);
 const REFRESH_URL = '{{ route('tv-nuris.data') }}';
 const REFRESH_INTERVAL_MS = 60 * 1000; // 1 menit
 
+// Indikator koneksi di samping jam: hijau = server bisa dihubungi, merah = offline.
+// "Online" berarti fetch terakhir ke server berhasil, bukan sekadar WiFi tersambung.
+const netStatusEl = document.getElementById('net-status');
+const netStatusTextEl = document.getElementById('net-status-text');
+function setNetStatus(online) {
+    netStatusEl.classList.toggle('online', online);
+    netStatusEl.classList.toggle('offline', !online);
+    netStatusTextEl.textContent = online ? 'Online' : 'Offline';
+}
+setNetStatus(navigator.onLine);
+
 async function refreshData() {
-    if (!navigator.onLine) return; // jangan buang-buang percobaan saat memang sedang offline
+    if (!navigator.onLine) { setNetStatus(false); return; } // jangan buang-buang percobaan saat memang sedang offline
 
     try {
         const res = await fetch(REFRESH_URL, { cache: 'no-store' });
-        if (!res.ok) return;
+        if (!res.ok) { setNetStatus(false); return; }
         const data = await res.json();
+        setNetStatus(true);
 
         if (data.prayers && data.prayers.length) {
             PRAYER_DEFS = data.prayers.map((p) => ({ label: p.label, ...parseHM(p.time) }));
@@ -474,12 +500,16 @@ async function refreshData() {
     } catch (e) {
         // Jaringan putus / fetch gagal: biarkan, data terakhir yang berhasil
         // diambil tetap dipakai. Tidak ada yang blank.
+        setNetStatus(false);
     }
 }
 
 setInterval(refreshData, REFRESH_INTERVAL_MS);
-// Begitu koneksi kembali, langsung sinkron tanpa nunggu interval berikutnya.
+// Begitu koneksi kembali, langsung sinkron tanpa nunggu interval berikutnya
+// (indikator baru hijau setelah server benar-benar menjawab).
 window.addEventListener('online', refreshData);
+// Begitu perangkat kehilangan jaringan, indikator langsung merah.
+window.addEventListener('offline', () => setNetStatus(false));
 </script>
 </body>
 </html>
